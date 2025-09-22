@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="en">
+<link href="https://png.pngtree.com/png-clipart/20191204/ourmid/pngtree-cloud-icon-in-neon-style-png-image_2071792.jpg"
+      rel="icon"
+      type="image/x-icon">
+<head>
+    <meta charset="UTF-8">
+    <title>Tyler Crabtree</title>
+    <link href="style.css" rel="stylesheet">
+
+</head>
+<body>
+<script defer src="https://cdn.jsdelivr.net/npm/face-api.js"></script>
+
+<script src="scripts/soul.js"></script>
+<script src="scripts/showResume.js"></script>
+<script src="scripts/glitchLatin.js"></script>
+<script src="scripts/poem.js"></script>
+<script src="scripts/glitchJapanese.js"></script>
+<script src="scripts/console.js"></script>
+<script src="scripts/showError.js"></script>
+<script src="scripts/messages.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/face-api.js"></script>
+
+<script src="scripts/webcam.js"></script>
+
+
+<script>  let lastShakeTime = 0;
+
+window.addEventListener('devicemotion', (event) => {
+  const acceleration = event.accelerationIncludingGravity;
+
+  if (!acceleration) return;
+
+  const { x, y, z } = acceleration;
+
+  // Calculate the total acceleration
+  const totalAcceleration = Math.sqrt(x * x + y * y + z * z);
+
+  // Shake threshold (experimentally chosen)
+  if (totalAcceleration > 18) {
+    const now = Date.now();
+
+    // Prevent repeated shakes within 1 second
+    if (now - lastShakeTime > 1000) {
+      lastShakeTime = now;
+
+      // Trigger soul overlay on shake
+      triggerSoulOverlay();
+    }
+  }
+});
+
+// Ask permission on iOS (required since iOS 13+)
+function requestMotionPermission() {
+  if (typeof DeviceMotionEvent !== 'undefined' &&
+      typeof DeviceMotionEvent.requestPermission === 'function') {
+    DeviceMotionEvent.requestPermission()
+      .then(permissionState => {
+        if (permissionState === 'granted') {
+          console.log('Motion permission granted');
+        } else {
+          alert('Motion permission denied');
+        }
+      })
+      .catch(console.error);
+  }
+}
+</script>
+<div class="preload" id="preload-container"></div>
+
+<div class="container">
+    <div class="flip-container" id="flip-container">
+        <div class="flip-card">
+            <!-- FRONT SIDE -->
+            <div class="flip-card-front">
+                <center>
+                    <div class="container">
+                        <p class="heading" data-target-resolver id="resolver-text"></p>
+                    </div>
+                </center>
+            </div>
+            <!-- BACK SIDE -->
+
+            <div class="flip-card-back">
+                <iframe allowfullscreen id="random-video"></iframe>
+            </div>
+        </div>
+    </div>
+    <div id="resume-image"
+         style="display: none; text-align: center; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 1000;">
+        <div style="overflow: hidden; width: 600px; height: 825px; position: relative; display: inline-block;">
+            <img alt="Resume" id="resume-img" src="r.png"
+                 style="width: 100%; height: auto; display: block; margin: auto;">
+            <!-- Download Button -->
+        </div>
+    </div>
+    <div class="error-message hidden" id="error-message">Error: Failed to heal spirit.</div>
+
+</div>
+<button class="email-button" onclick="showError()">HEAL SPIRIT</button>
+<button class="df-button" id="resume-btn" onclick="toggleResume()">RESUME</button>
+<button class="heal-button" onclick="flipCard()">Video</button>
+<button class="heal-button" onclick="flipCard()">Video</button>
+<a class="buy-button" href="mailto:crabtree.tyler@gmail.com?subject=Let's Talk&body=Hi Ty Crabtree,">Talk</a>
+
+</body>
+
+<style>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Bouncing MK Ultra</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      height: 100%;
+      background-color: black;
+    }
+
+    img {
+      position: absolute;
+      width: 150px;
+      height: auto;
+      cursor: pointer;
+      z-index: 2;
+    }
+
+    .glitch {
+      animation: glitch-bg 0.1s infinite alternate;
+      filter: hue-rotate(360deg) contrast(200%) invert(1);
+    }
+
+    @keyframes glitch-bg {
+      0%   { background-color: #ff0000; }
+      25%  { background-color: #00ff00; }
+      50%  { background-color: #0000ff; }
+      75%  { background-color: #ffff00; }
+      100% { background-color: #ff00ff; }
+    }
+
+    #glitch-message {
+      position: absolute;
+      top: 30%;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 2rem;
+      letter-spacing: 0.2em;
+      color: #00ffcc;
+      background: rgba(0, 255, 204, 0.05);
+      padding: 20px 40px;
+      border: 1px solid #00ffcc;
+      cursor: pointer;
+      z-index: 10;
+      filter: blur(0.8px);
+      animation: glitch 1.5s infinite;
+    }
+
+    @keyframes glitch {
+      0% {
+        text-shadow: 2px 0 red, -2px 0 blue;
+        transform: translate(-50%, 0);
+      }
+      20% {
+        text-shadow: -2px 0 red, 2px 0 blue;
+        transform: translate(-50%, -2px);
+      }
+      40% {
+        text-shadow: 2px 0 green, -2px 0 purple;
+        transform: translate(-50%, 2px);
+      }
+      60% {
+        text-shadow: 1px 0 red, -1px 0 blue;
+        transform: translate(-50%, 0);
+      }
+      100% {
+        text-shadow: 2px 0 red, -2px 0 blue;
+        transform: translate(-50%, -1px);
+      }
+    }
+
+    #overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      backdrop-filter: blur(0px);
+      background: rgba(0, 0, 0, 0);
+      transition: all 1.5s ease;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    #new-interface {
+      display: none;
+      position: absolute;
+      z-index: 20;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: #00ffcc;
+      font-size: 1.5rem;
+      text-align: center;
+      opacity: 0;
+      transition: opacity 2s ease;
+    }
+
+    /* Terminal styling */
+    .terminal {
+      background: #000000dd;
+      border: 2px solid #00ffcc;
+      padding: 30px;
+      box-shadow: 0 0 20px #00ffcc88;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @keyframes flicker {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    audio {
+      display: none;
+    }
+
+/* Centered interface */
+#new-interface {
+  display: none;
+  position: absolute;
+  z-index: 20;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: #00ffcc;
+  font-size: 1.5rem;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 2s ease;
+}
+
+/* Terminal box */
+.terminal {
+  background: #000000dd;
+  border: 2px solid #00ffcc;
+  padding: 30px;
+  box-shadow: 0 0 20px #00ffcc88;
+}
+
+/* Medicate button */
+.medicate-btn {
+  font-family: "Courier New", Courier, monospace;
+  font-size: 28px;
+  color: snow;
+  background: SlateBlue;
+  padding: 20px 30px;
+  border: 2px solid snow;
+  border-radius: 8px;
+  z-index: 9999;
+  opacity: 0.9;
+  white-space: nowrap;
+  box-shadow: 0 0 10px snow;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.2s ease;
+}
+
+.medicate-btn:hover {
+  transform: scale(1.1);
+  box-shadow: 0 0 15px snow;
+}
+
+canvas {
+  display: none;
+}
+.title-glitch {
+  font-family: "Courier New", Courier, monospace;
+  font-size: 2rem;
+  font-weight: bold;
+  color: #00ffcc;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  animation: glitch 1.2s infinite;
+  text-shadow: 2px 0 red, -2px 0 blue;
+}
+
+
+</style>
+
+
+</style>
+
+<audio id="sound" src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"></audio>
+
+<div id="overlay"></div>
+
+<div id="new-interface">
+    <div class="terminal">
+
+        <p>ADL MANDATED MEDICATION</p>
+        <button class="medicate-btn" id="medicate">💊 Medicate</button>
+    </div>
+</div>
+
+
+<audio id="glitch-sound"
+       src="https://cdn.pixabay.com/download/audio/2022/08/19/audio_bfe0b2dc6b.mp3?filename=digital-glitch-1-103274.mp3"></audio>
+
+
+<script>
+  const img = document.getElementById('bouncer');
+
+  const overlay = document.getElementById('overlay');
+  const newUI = document.getElementById('new-interface');
+  const medicate = document.getElementById('medicate');
+
+  let posX = 100;
+  let posY = 100;
+  let velX = 2;
+  let velY = 2;
+
+  function move() {
+    const imgWidth = img.clientWidth;
+    const imgHeight = img.clientHeight;
+    const maxX = window.innerWidth - imgWidth;
+    const maxY = window.innerHeight - imgHeight;
+
+    posX += velX;
+    posY += velY;
+
+    if (posX <= 0 || posX >= maxX) velX = -velX;
+    if (posY <= 0 || posY >= maxY) velY = -velY;
+
+    img.style.left = posX + 'px';
+    img.style.top = posY + 'px';
+
+    requestAnimationFrame(move);
+  }
+
+  move();
+
+  img.addEventListener('click', () => {
+    // Trigger glitch effect
+    //document.body.classList.add('glitch');
+
+    // Trigger visual transition only (no sound)
+    overlay.style.backdropFilter = 'blur(15px)';
+    overlay.style.background = 'rgba(0, 255, 204, 0.05)';
+    img.style.display = 'none';
+
+    setTimeout(() => {
+      newUI.style.display = 'block';
+      requestAnimationFrame(() => {
+        newUI.style.opacity = '1';
+      });
+    }, 1500);
+
+    // Remove glitch class after delay
+    setTimeout(() => {
+      document.body.classList.remove('glitch');
+    }, 3000);
+  });
+
+  // Medicate button = reset
+  medicate.addEventListener('click', () => {
+    newUI.style.opacity = '0';
+
+    setTimeout(() => {
+      newUI.style.display = 'none';
+      overlay.style.backdropFilter = 'blur(0px)';
+      overlay.style.background = 'rgba(0,0,0,0)';
+      img.style.display = 'block';
+      move(); // resume bouncing
+    }, 1500);
+  });
+
+</script>
+<script>
+  // List of GIFs with how long each should display (in milliseconds)
+  const gifSequence = [
+                                         { url: 'https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExaHl0enlyejZvajJsY2Y5cTRlMGV2bWtqcDE1eTM2ZWs5a2pmbG0zYiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/3ohc1eTViAqmQT2Dcs/giphy.gif', duration: 3500 },
+                                         { url: 'https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExdHRqYWF6NWd4MGprcWVtNGZraG9mdm02cnN4NXZheng0ZzNtcG1tYiZlcD12MV9naWZzX3NlYXJjaCZjdD1n/3oEjHBa34dVLv0jnoc/giphy.webp', duration: 3500 },
+   { url: 'https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExeTY4b3UzaXlmbzZzeXRkc3ZyYWRrOXk1bGt0NWp5eWo3YTU3amJ2NiZlcD12MV9naWZzX3NlYXJjaCZjdD1n/xUA7bdb438bTcgY0h2/giphy.webp', duration: 3500 },
+
+        { url: 'https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExaHphenFidGg5OGhrcG00Yjh3cXFxNWZmNGx0d3k5Z290MTM0MzZ3bSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/WhJIPddgTQd0qGbvem/giphy.gif', duration: 2000 },
+
+
+                         { url: '                  https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExNGZmcWNqN2U3NXp0a2trajQ0d2UzbTk0cmV2d2d1NHR0enRreXN3MiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/eYrKhenn1mjGt8jQdi/giphy.gif', duration: 2500 },
+
+                  { url: 'https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExMGs2Z2V4dGYxN3ZhNDFwZHhsbWg5dzZ1dmxuY3FyMDg4M2gydmlhNiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/3o85xz37iTWo8lqpJS/giphy.gif', duration: 3000 },
+                            { url: 'https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExb2tjZ2NxdGdxMjVhZnUxNzhweXBjdHpkbDE2cHhxdGl4dHhyM2t1eSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/JfAUAhSUgiFr5eD3cI/giphy.gif', duration: 3500 },
+
+
+  ];
+
+  let index = 0;
+  function showNextGIF() {
+    const gif = gifSequence[index];
+    document.body.style.backgroundImage = `url('${gif.url}')`;
+
+    index = (index + 1) % gifSequence.length;
+
+    setTimeout(showNextGIF, gif.duration);
+  }
+
+    // Preload all GIFs
+    const preloadContainer = document.getElementById('preload-container');
+    gifSequence.forEach(gif => {
+      const img = new Image();
+      img.src = gif.url;
+      preloadContainer.appendChild(img);
+    });
+
+
+  // Start the loop
+  showNextGIF();
+
+</script>
+<script>
+  const resolver = {
+    resolve: function resolve(options, callback) {
+      // The string to resolve
+      const resolveString = options.resolveString || options.element.getAttribute('data-target-resolver');
+      const combinedOptions = Object.assign({}, options, { resolveString: resolveString });
+
+      function getRandomInteger(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      function randomCharacter(characters) {
+        return characters[getRandomInteger(0, characters.length - 1)];
+      }
+
+      function doRandomiserEffect(options, callback) {
+        const characters = options.characters;
+        const timeout = options.timeout;
+        const element = options.element;
+        const partialString = options.partialString;
+
+        let iterations = options.iterations;
+
+        setTimeout(() => {
+          if (iterations >= 0) {
+            const nextOptions = Object.assign({}, options, { iterations: iterations - 1 });
+
+            // Ensures partialString without the random character as the final state.
+            let updatedPartialString = partialString;
+            if (iterations === 0) {
+              updatedPartialString = partialString;
+            } else {
+              // Replaces the last character of partialString with a random character
+              updatedPartialString = partialString.substring(0, partialString.length - 1) + randomCharacter(characters);
+            }
+
+            // Check if 'RESURRECTION' appears and wrap it in <span style="color: red">
+            if (updatedPartialString.includes('RESURRECTION')) {
+              updatedPartialString = updatedPartialString.replace('RESURRECTION', '<span style="color: red">RESURRECTION</span>');
+            }
+
+            element.innerHTML = updatedPartialString; // Use innerHTML to render the red word properly
+            doRandomiserEffect(nextOptions, callback);
+          } else if (typeof callback === "function") {
+            callback();
+          }
+        }, options.timeout);
+      }
+
+      function doResolverEffect(options, callback) {
+        const resolveString = options.resolveString;
+        const characters = options.characters;
+        const offset = options.offset;
+        const partialString = resolveString.substring(0, offset);
+        const combinedOptions = Object.assign({}, options, { partialString: partialString });
+
+        doRandomiserEffect(combinedOptions, () => {
+          const nextOptions = Object.assign({}, options, { offset: offset + 1 });
+
+          if (offset <= resolveString.length) {
+            doResolverEffect(nextOptions, callback);
+          } else if (typeof callback === "function") {
+            callback();
+          }
+        });
+      }
+
+      doResolverEffect(combinedOptions, callback);
+    }
+  }
+
+  /* Some GLaDOS quotes from Portal 2 chapter 9: The Part Where He Kills You
+   * Source: http://theportalwiki.com/wiki/GLaDOS_voice_lines#Chapter_9:_The_Part_Where_He_Kills_You
+   */
+  const strings = [
+    'IMPRESSIVE',
+    'YOU MADE IT HERE',
+    'FEEL FREE TO EXPLORE',
+    "YOU CAN CHOOSE",
+    "VIEW MY RESUME",
+    "LISTEN TO MY MUSIC",
+    "OR JUST HAVE FUN",
+    '...',
+    '...',
+    '...',
+
+  ];
+
+  let counter = 0;
+
+  const options = {
+    // Initial position
+    offset: 0,
+    // Timeout between each random character
+    timeout: 5,
+    // Number of random characters to show
+    iterations: 10,
+    // Random characters to pick from
+    characters: ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'o', 'p', 'q', 'r', 's', 't', 'u', 'v', 'x', 'y', 'x', '#', '%', '&', '-', '+', '_', '?', '/', '\\', '='],
+    // String to resolve
+    resolveString: strings[counter],
+    // The element
+    element: document.querySelector('[data-target-resolver]')
+  }
+
+  // Callback function when resolve completes
+  function callback() {
+    setTimeout(() => {
+      counter++;
+
+      if (counter >= strings.length) {
+        counter = 0;
+      }
+
+      let nextOptions = Object.assign({}, options, { resolveString: strings[counter] });
+      resolver.resolve(nextOptions, callback);
+    }, 1000);
+  }
+
+  resolver.resolve(options, callback);
+
+</script>
+<script>
+  // Function to generate messages dynamically
+  function getRandomMessages() {
+    const messages = [
+                        { text: "HAPPINESS BOOST", gif: "https://media.tenor.com/1onrsKT9dvgAAAAM/charls-carroll-mr-pregnant.gif"  },
+               { text: "VIRTUAL WINE", gif: "https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExZmd2dTByMzZ3YnVnNHVhenBoMWZzbGo3bHd5MGhvZWNobTd5ZmY4aCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/btZEAKlDWnBcY/giphy.gif"  },
+               { text: "VIRTUAL DRIVE", gif: "https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExOWFpN2F3c3IzZjJ0d3d6ZGduMDFhaGd0dHIxdGdxNzFtY3AzdngwNiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/3oz8xTuEDvgfnFB1ba/giphy.gif"  },
+               { text: "DIAL IN", gif: "https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExbnNsZnQ3MXVqaWd5Zms1dXQyZzhrZm82dWE0Y3Fid2h3YTVraGxraCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/fZoKDBwdbILBjhtXZD/giphy.gif"  },
+               { text: "PEACE?", gif: "https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExemRmZGxxa3g1ZzZrcDIyN3c3d2F1Zmd1dG4zazR5enhhZGg0eWxmciZlcD12MV9naWZzX3NlYXJjaCZjdD1n/IS8rofRVVeY5q/200.webp"  },
+
+        { text: "UPLOAD CONSCIOUSNESS", gif: "https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExanhxYTgxZTZ2ZDd4enJ5djY0M2NwbDZuazg4emk2aTZoajhoNXJoYyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/CVtNe84hhYF9u/giphy.gif"  },
+
+    { text: "CODE FOREVER", gif: "https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExc25nN3IxMWo3N2l4ZnlibmlhcWJhNzhqd2c3NGVnbW0yZ3dwc29pOCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/xT9IgzoKnwFNmISR8I/giphy.gif"  },
+    { text: "FAILED TO HEAL", gif: "https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExeWN5NWF1aWwxajJ3eTgzemtlamFzZzhva3FiZG9vNWpibzB1aG5xNyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/NsDgJPXkk5CK7pPYkJ/giphy.gif"  },
+    { text: "MEMORY CORRUPTED", gif: "https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExMGk3bXp1ZG84dTVwdHJvNDl3OG4wdjk1am9mYXAwdndzN2k4YnM3cCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/UvWllmm27ZaNbRpv2n/giphy.gif" },
+    { text: "FIRE", gif: "https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExYmlza3czZjF6cTNieHY5aTZucmRjcmc0MWQzdG1vN2JiOWVwbjd2eSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/fCU3diveyD8Ec931GA/giphy.gif" },
+    { text: "DISCONNECTED FROM REALITY", gif: "https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExa2N4endmZGlrd3Q2aXFzMTVwZHpqajJrOTg5MnJ3cmpoM3Z2YjdmZiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/xUNd9OWPgIPaNRLCMg/giphy.gif" },
+    { text: "ASCEND?", gif: "https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExNzQ3Mnd0MDd5OWg1eDNxMndwN3hqOXczcWYycDdjZG05b3ZmMXcwNyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/3oEjHBa34dVLv0jnoc/giphy.gif" },
+    { text: "LEVEL UP", gif: "https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExMHc2ZGNvZmRsdjZ2dTA0a2k3ZjIyeDgzbXUzYmdjcjJxMnVmY2UxZSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/PbYZPtGvZEcO4/giphy.gif" },
+    { text: "RETURN", gif: "https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExazF1eXVucDdtZmRrcTgzcmY4cjkxOGhlbHppcnQxeWdkbm0yZm1qaiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/l0HlD6X5Pi5EKDmbm/giphy.gif" },
+       { text: "BREAKOUT", gif: "https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExcGJ1aHd1NjQzdXBsa2I5cmNqcHdpamUzZHZ0dDBmaGJreHY5bTluNyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/16WWmxrz0i6BFjDNOO/giphy.gif" },
+        { text: "IDENTIFY", gif: "https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExZXRiamphM3h1czN6bnpqNmlzMnNxbmRnM2N0bzZ0YjEycGJraTF2biZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/whzQo9wK8OuoiDtAnz/giphy.gif" },
+
+    { text: "HP UP", gif: "https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExbmtzcnF0NmNoY3RpbG5odjF5azRoMG02MWZjMTZhZWU5b2RyczB2YyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/1cUULigPzrUD8ch7UV/giphy.gif" },
+  {
+        text: "EVIL TWIN",
+        gif: window.savedSnapshot || "https://i.gifer.com/1KO6.gif"  // Use saved snapshot if available
+    },
+  ];
+    return messages;
+  }
+
+  // Function to show a random message with snapshot or gif
+  function showRandomMessage() {
+    const messages = getRandomMessages(); // Get fresh copy each time
+    const { text, gif } = messages[Math.floor(Math.random() * messages.length)];
+
+    const btn = document.createElement('button');
+    btn.className = 'soul-refresh-btn red-message-btn';
+    btn.innerText = text;
+
+    const top = Math.random() * 70 + 10;
+    const left = Math.random() * 70 + 10;
+    btn.style.top = `${top}%`;
+    btn.style.left = `${left}%`;
+    btn.style.transform = 'translate(-50%, -50%)';
+
+    btn.addEventListener('click', () => {
+      btn.remove();
+      triggerCustomOverlay(gif);
+    });
+
+    document.body.appendChild(btn);
+
+    setTimeout(() => {
+      btn.style.opacity = '0';
+      setTimeout(() => btn.remove(), 500);
+    }, 5000);
+  }
+
+  // Function to create a full-screen overlay with image
+  function triggerCustomOverlay(gifUrl) {
+    const overlay = document.createElement("div");
+    overlay.className = "soul-overlay";
+
+    const img = document.createElement("img");
+    img.src = gifUrl;
+    img.style.width = "100%";
+    img.style.height = "100%";
+    img.style.objectFit = "cover";
+
+    overlay.appendChild(img);
+    document.body.appendChild(overlay);
+
+    overlay.style.transition = "opacity 1s ease";
+    overlay.style.opacity = "0";
+
+    setTimeout(() => {
+      overlay.style.opacity = "0.7";
+    }, 30);
+
+    setTimeout(() => {
+      overlay.style.opacity = "0";
+      setTimeout(() => overlay.remove(), 1000);
+    }, 2000);
+  }
+
+  // Start interval
+  setInterval(showRandomMessage, 9000);
+
+</script>
+<script>
+  // Function to generate random button with class names
+  function showRandomButton() {
+    const buttonText = "SELF AWARE AI"; // Button text
+
+    // Create a button element with the same class names for styling
+    const btn = document.createElement('button');
+    btn.className = 'soul-refresh-btn red-message-btn'; // Apply the styling class
+    btn.innerText = buttonText;
+
+    // Set random position on the screen
+    const top = Math.random() * 70 + 10;
+    const left = Math.random() * 70 + 10;
+    btn.style.top = `${top}%`;
+    btn.style.left = `${left}%`;
+    btn.style.transform = 'translate(-50%, -50%)'; // Center the button
+
+    // Add click event to the button
+    btn.addEventListener('click', () => {
+      // Link to the given URL when the button is clicked
+      window.location.href = 'https://self-aware-ai.netlify.app/';
+    });
+
+    // Append the button to the body
+    document.body.appendChild(btn);
+
+    // Remove the button after 5 seconds
+    setTimeout(() => {
+      btn.style.opacity = '0'; // Fade out effect
+      setTimeout(() => btn.remove(), 500);
+    }, 3000);
+  }
+
+  // Start interval to show random button every 9 seconds
+  setInterval(showRandomButton, 400000);
+
+</script>
+
+
+</script>
+<script>
+let powerLevel = 0; // Tracks the power level internally
+
+const randomMessages2 = [
+  "SOFTWARE DEVELOPER
+  "PROGRAMMER",
+];
+
+// Function to show random message and button
+function showRandomMessage2() {
+  const btn = document.createElement('button');
+  btn.className = 'soul-refresh-btn dragon-btn';
+  btn.innerText = randomMessages2[Math.floor(Math.random() * randomMessages2.length)];
+
+  // Random position for the button
+  const top = Math.random() * 80 + 10;
+  const left = Math.random() * 80 + 10;
+  btn.style.position = 'fixed';
+  btn.style.top = `${top}%`;
+  btn.style.left = `${left}%`;
+  btn.style.transform = 'translate(-50%, -50%)';
+
+  // Event listener for button click
+  btn.addEventListener('click', () => {
+    btn.remove();
+    showPowaMessage();
+  });
+
+  document.body.appendChild(btn);
+
+  // Auto-fade and remove after 5s
+  setTimeout(() => {
+    btn.style.opacity = '0';
+    setTimeout(() => btn.remove(), 300);
+  }, 5000);
+}
+
+// Function to show powa message in random positions
+function showPowaMessage() {
+  powerLevel++; // Increment internal power level counter
+
+  const powa = document.createElement('div');
+  powa.className = 'powa-message';
+  powa.innerText = '+1 ANTI SEMITISM';
+
+  // Random position for the powa message
+  const top = Math.random() * 80 + 10;
+  const left = Math.random() * 80 + 10;
+
+  powa.style.position = 'fixed';
+  powa.style.top = `${top}%`;
+  powa.style.left = `${left}%`;
+  powa.style.transform = 'translate(-50%, -50%)';
+
+  document.body.appendChild(powa);
+
+  // Fade out after 1.5s
+  setTimeout(() => {
+    powa.style.opacity = '0';
+    setTimeout(() => powa.remove(), 500);
+  }, 1500);
+}
+
+// Show random DRAGON FOX button every 17 seconds
+setInterval(showRandomMessage2, 17000);
+
+</script>
+
+
+<script>
+       const glitchGifs = [
+       "https://media1.tenor.com/m/jOYjsq_CuqYAAAAd/doakes-james-doakes.gif",
+       "https://media1.tenor.com/m/x7XtuEuhFqEAAAAC/james-doakes-doakes.gif",
+       "https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExeGw4amM2OTVnd3dlNHAzOXRveXQ0eGxucHl6ZGVxYWVzNmx0eWtoayZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/sYwp5A44HHrYQ/giphy.gif",
+       "https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExeGw4amM2OTVnd3dlNHAzOXRveXQ0eGxucHl6ZGVxYWVzNmx0eWtoayZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/sYwp5A44HHrYQ/giphy.gif",
+       "https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExeGw4amM2OTVnd3dlNHAzOXRveXQ0eGxucHl6ZGVxYWVzNmx0eWtoayZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/sYwp5A44HHrYQ/giphy.gif",
+  "https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExM3JyanB3ZHdicWFoOXFmbTdtMTNndjRiZXJxMGpsOXV5djI5eXFlMCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/xT9IgAaO1q21vESbzG/giphy.gif",
+];
+
+function triggerSoulOverlay() {
+  const overlay = document.createElement("div");
+  overlay.className = "soul-overlay";
+
+  // pick a random GIF
+  const randomGif = glitchGifs[Math.floor(Math.random() * glitchGifs.length)];
+  overlay.style.backgroundImage = `url(${randomGif})`;
+
+  document.body.appendChild(overlay);
+
+  // fade in
+  setTimeout(() => overlay.style.opacity = "0.5", 10);
+
+  // fade out after 3 seconds
+  setTimeout(() => {
+    overlay.style.opacity = "0";
+    setTimeout(() => overlay.remove(), 500);
+  }, 2000);
+}
+
+
+</script>
+<script>
+  // === GLOBAL VARIABLES ===
+  let micDisabled = false;
+  let recognition;
+
+  // === SPEECH RECOGNITION SETUP ===
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  if (SpeechRecognition) {
+    recognition = new SpeechRecognition();
+    recognition.lang = 'en-US';
+    recognition.interimResults = false;
+    recognition.continuous = true;
+
+    recognition.onresult = (event) => {
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        const transcript = event.results[i][0].transcript.trim();
+        if (transcript.length > 0) {
+          showSpokenMessage(transcript);
+        }
+      }
+    };
+
+    recognition.onerror = (event) => {
+      console.error("Speech recognition error:", event.error);
+    };
+
+    recognition.onend = () => {
+      if (!micDisabled) {
+        recognition.start(); // restart only if not disabled
+      }
+    };
+
+    document.addEventListener("DOMContentLoaded", () => {
+      if (!micDisabled) {
+        recognition.start(); // start only if not disabled
+      }
+    });
+  } else {
+    console.warn("Speech recognition not supported in this browser.");
+  }
+
+  // === STOP MIC & FLIP TO VIDEO ===
+  function flipToBack() {
+    const container = document.getElementById("flip-container");
+    container.classList.add("flipped");
+
+    micDisabled = true;
+
+    if (recognition) {
+      recognition.stop();
+      console.log("Mic disabled and stopped after flipping.");
+    }
+
+    // OPTIONAL: Load video URL into iframe here if dynamic
+    // const video = document.getElementById("random-video");
+    // video.src = "https://www.youtube.com/embed/xyz"; // example
+  }
+
+  // === DISPLAY SPOKEN TEXT ===
+  function showSpokenMessage(text) {
+    const message = document.createElement('div');
+    message.className = 'random-message';
+    message.innerText = text;
+
+    const top = Math.random() * 80 + 10;
+    const left = Math.random() * 80 + 10;
+    message.style.top = `${top}%`;
+    message.style.left = `${left}%`;
+    message.style.transform = 'translate(-50%, -50%)';
+
+    document.body.appendChild(message);
+
+    setTimeout(() => {
+      message.style.opacity = '0';
+      setTimeout(() => message.remove(), 500);
+    }, 5000);
+  }
+
+
+</script>
+
+<script>
+function showError() {
+  // List of all message/button classes you want to remove
+  const messageClasses = ['random-message', 'error-message', 'success-message', 'dragon-btn', 'soul-refresh-btn'];
+  const selector = messageClasses.map(cls => `.${cls}`).join(', ');
+  const existingMessages = document.querySelectorAll(selector);
+
+  if (existingMessages.length > 0) {
+    // Remove all message elements
+    existingMessages.forEach(el => el.remove());
+
+    // Show success message
+    const successMessage = document.createElement('div');
+    successMessage.className = 'success-message';
+    successMessage.innerText = "Success: Spirit Healed";
+
+    successMessage.style.position = 'fixed';
+    successMessage.style.top = '20%';
+    successMessage.style.left = '50%';
+    successMessage.style.transform = 'translate(-50%, 0)';
+    successMessage.style.transition = 'opacity 0.5s';
+    successMessage.style.opacity = '1';
+
+    document.body.appendChild(successMessage);
+
+    setTimeout(() => {
+      successMessage.style.opacity = '0';
+      setTimeout(() => successMessage.remove(), 500);
+    }, 5000);
+  } else {
+    // Show error message if nothing was removed
+    const errorMessage = document.createElement('div');
+    errorMessage.className = 'error-message';
+    errorMessage.innerText = "ERROR: FAILED TO HEAL SPIRIT";
+
+    errorMessage.style.position = 'fixed';
+    errorMessage.style.top = '50%';
+    errorMessage.style.left = '50%';
+    errorMessage.style.transform = 'translate(-50%, -50%)';
+    errorMessage.style.transition = 'opacity 0.5s';
+    errorMessage.style.opacity = '1';
+
+    document.body.appendChild(errorMessage);
+
+    setTimeout(() => {
+      errorMessage.style.opacity = '0';
+      setTimeout(() => errorMessage.remove(), 500);
+    }, 5000);
+  }
+}
+
+</script>
+
+
+<script>
+let lastShakeTime = 0;
+
+window.addEventListener('devicemotion', (event) => {
+  const acceleration = event.accelerationIncludingGravity;
+
+  if (!acceleration) return;
+
+  const { x, y, z } = acceleration;
+
+  // Calculate the total acceleration
+  const totalAcceleration = Math.sqrt(x * x + y * y + z * z);
+
+  // Shake threshold (experimentally chosen)
+  if (totalAcceleration > 18) {
+    const now = Date.now();
+
+    // Prevent repeated shakes within 1 second
+    if (now - lastShakeTime > 1000) {
+      lastShakeTime = now;
+
+      // Trigger soul overlay on shake
+      triggerSoulOverlay();
+    }
+  }
+});
+
+// Ask permission on iOS (required since iOS 13+)
+function requestMotionPermission() {
+  if (typeof DeviceMotionEvent !== 'undefined' &&
+      typeof DeviceMotionEvent.requestPermission === 'function') {
+    DeviceMotionEvent.requestPermission()
+      .then(permissionState => {
+        if (permissionState === 'granted') {
+          console.log('Motion permission granted');
+        } else {
+          alert('Motion permission denied');
+        }
+      })
+      .catch(console.error);
+  }
+}
+
+</script>
+
+
+<script>
+    let errorButton = null;
+
+function showVirusButton() {
+    const button = document.createElement('button');
+    button.className = 'soul-refresh-btn';  // your existing button style class
+    button.innerText = 'VIRUS';
+
+    // Random position between 10% and 90%
+    const top = Math.random() * 80 + 10;
+    const left = Math.random() * 80 + 10;
+    button.style.position = 'fixed';
+    button.style.top = `${top}%`;
+    button.style.left = `${left}%`;
+    button.style.transform = 'translate(-50%, -50%)';
+    button.style.transition = 'opacity 0.5s';
+    button.style.opacity = '1';
+    button.style.zIndex = '9999';
+
+    button.onclick = () => {
+        // Change text and disable
+        button.innerText = 'TOO LATE';
+        button.disabled = true;
+
+        // Trigger fake download
+        triggerFakeDownload();
+
+        // Fade out and remove after short delay
+        button.style.opacity = '0';
+        setTimeout(() => {
+            button.remove();
+            errorButton = null;
+        }, 500);
+    };
+
+    document.body.appendChild(button);
+    errorButton = button;
+}
+
+function triggerFakeDownload() {
+    const link = document.createElement('a');
+    link.href = 'path/to/your/fake-virus.dmg';  // replace with your file path
+    link.download = 'definitely-not-a-virus.dmg';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
+
+// Random delay 0-60 seconds
+window.addEventListener('DOMContentLoaded', () => {
+    const delay = Math.random() * 60000;
+    console.log(`🧨 Virus button will appear in ${(delay / 1000).toFixed(1)} seconds...`);
+    setTimeout(showVirusButton, delay);
+});
+
+
+</script>
+
+</html>
+
+
+
