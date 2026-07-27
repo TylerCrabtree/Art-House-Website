@@ -17,56 +17,15 @@
 <script src="scripts/glitchLatin.js"></script>
 <script src="scripts/poem.js"></script>
 <script src="scripts/glitchJapanese.js"></script>
+
 <script src="scripts/console.js"></script>
 <script src="scripts/showError.js"></script>
 <script src="scripts/messages.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/face-api.js"></script>
 
-<script src="scripts/webcam.js"></script>
 
 
-<script>  let lastShakeTime = 0;
 
-window.addEventListener('devicemotion', (event) => {
-  const acceleration = event.accelerationIncludingGravity;
-
-  if (!acceleration) return;
-
-  const { x, y, z } = acceleration;
-
-  // Calculate the total acceleration
-  const totalAcceleration = Math.sqrt(x * x + y * y + z * z);
-
-  // Shake threshold (experimentally chosen)
-  if (totalAcceleration > 18) {
-    const now = Date.now();
-
-    // Prevent repeated shakes within 1 second
-    if (now - lastShakeTime > 1000) {
-      lastShakeTime = now;
-
-      // Trigger soul overlay on shake
-      triggerSoulOverlay();
-    }
-  }
-});
-
-// Ask permission on iOS (required since iOS 13+)
-function requestMotionPermission() {
-  if (typeof DeviceMotionEvent !== 'undefined' &&
-      typeof DeviceMotionEvent.requestPermission === 'function') {
-    DeviceMotionEvent.requestPermission()
-      .then(permissionState => {
-        if (permissionState === 'granted') {
-          console.log('Motion permission granted');
-        } else {
-          alert('Motion permission denied');
-        }
-      })
-      .catch(console.error);
-  }
-}
-</script>
 <div class="preload" id="preload-container"></div>
 
 <div class="container">
@@ -75,6 +34,7 @@ function requestMotionPermission() {
             <!-- FRONT SIDE -->
             <div class="flip-card-front">
                 <center>
+
                     <div class="container">
                         <p class="heading" data-target-resolver id="resolver-text"></p>
                     </div>
@@ -87,6 +47,7 @@ function requestMotionPermission() {
             </div>
         </div>
     </div>
+
     <div id="resume-image"
          style="display: none; text-align: center; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 1000;">
         <div style="overflow: hidden; width: 600px; height: 825px; position: relative; display: inline-block;">
@@ -95,24 +56,793 @@ function requestMotionPermission() {
             <!-- Download Button -->
         </div>
     </div>
-    <div class="error-message hidden" id="error-message">Error: Failed to heal spirit.</div>
+  <div class="command-shell" id="command-shell">
+  <button class="menu-toggle" aria-expanded="true" aria-controls="command-cluster">☰ MENU</button>
 
+  <div class="command-cluster" id="command-cluster">
+    <button class="command-btn" id="resume-btn" onclick="toggleResume()">Resume</button>
+    <button class="command-btn" onclick="showError()">Heal Spirit</button>
+<button class="command-btn" id="time-warp-btn">Time Warp ⏳</button>
+
+    <button class="command-btn" onclick="flipCard()">Video</button>
+
+    <!--
+    <button class="command-btn" id="fortune-btn">Fortune Reading 🔮 </button>
+    <button class="command-btn" id="dossier2-btn">Social Credit Check</button>
+
+     -->
+    <button class="command-btn" id="toggleCam">Toggle Surveillance</button>
+
+
+<a class="command-btn"
+   href="mailto:crabtree.tyler@gmail.com?subject=Let's Talk&body=Hi Ty Crabtree,">
+   Talk
+</a>
+<button class="command-btn" id="usable-ai-btn" onclick="window.open('https://advanced-artificial-intelligence.netlify.app/', '_blank')">
+  Intelligence AI ⚡
+</button>
+      
+      <button class="command-btn" onclick="startIntel()">
+  Next TARGET
+</button>
+
+
+   <!--
+<button class="command-btn" id="self-aware-btn" onclick="window.open('https://ai-self-aware.netlify.app/', '_blank')">
+  Self Aware AI
+</button>
+-->
+  </div>
 </div>
-<button class="email-button" onclick="showError()">HEAL SPIRIT</button>
-<button class="df-button" id="resume-btn" onclick="toggleResume()">RESUME</button>
-<button class="heal-button" onclick="flipCard()">Video</button>
-<button class="heal-button" onclick="flipCard()">Video</button>
-<a class="buy-button" href="mailto:crabtree.tyler@gmail.com?subject=Let's Talk&body=Hi Ty Crabtree,">Talk</a>
 
-</body>
+<script>
+/* =========================
+   CODEC INTEL — LIVING HUMANS ONLY
+   ========================= */
+
+async function startIntel() {
+    showScan();
+}
+
+function showScan() {
+    const overlay = document.createElement("div");
+    overlay.id = "codec-overlay";
+
+    overlay.innerHTML = `
+        <div class="scan-box">
+            <div id="scan-text">ACQUIRING TARGET...</div>
+        </div>
+    `;
+
+    document.body.appendChild(overlay);
+
+    const steps = [
+        "ACQUIRING TARGET...",
+        "FILTERING HUMAN DATABASE...",
+        "VERIFYING LIFE STATUS...",
+        "RENDERING PROFILE..."
+    ];
+
+    let i = 0;
+    const interval = setInterval(() => {
+        document.getElementById("scan-text").innerText = steps[i];
+        i++;
+        if (i >= steps.length) {
+            clearInterval(interval);
+            setTimeout(renderCodec, 400);
+        }
+    }, 600);
+}
+
+/* =========================
+   GET RANDOM *LIVING* HUMAN
+   ========================= */
+async function getRandomHuman(attempt = 0) {
+    if (attempt > 20) {
+        return { name: "UNKNOWN", img: "" };
+    }
+
+    try {
+        const res = await fetch("https://en.wikipedia.org/w/api.php?action=query&list=random&rnnamespace=0&format=json&origin=*");
+        const data = await res.json();
+        const title = data.query.random[0].title;
+
+        const detailRes = await fetch(`https://en.wikipedia.org/w/api.php?action=query&prop=pageimages|categories&titles=${encodeURIComponent(title)}&format=json&origin=*&piprop=thumbnail&pithumbsize=400&cllimit=50`);
+        const detail = await detailRes.json();
+
+        const page = Object.values(detail.query.pages)[0];
+
+        if (!page.thumbnail) return getRandomHuman(attempt + 1);
+
+        const categories = (page.categories || []).map(c => c.title.toLowerCase());
+
+        const isLiving = categories.some(c => c.includes("living people"));
+        const isDead = categories.some(c => c.includes("deaths"));
+
+        if (!isLiving || isDead) return getRandomHuman(attempt + 1);
+
+        return {
+            name: title,
+            img: page.thumbnail.source
+        };
+
+    } catch {
+        return getRandomHuman(attempt + 1);
+    }
+}
+
+/* =========================
+   RENDER
+   ========================= */
+async function renderCodec() {
+    const person = await getRandomHuman();
+
+    const jobs = [
+        "Software Engineer","Teacher","Analyst","Technician",
+        "Operator","Manager","Consultant","Researcher"
+    ];
+
+    const states = ["WA","CA","TX","NY","AZ","FL","CO","NV"];
+
+    const profile = {
+        name: person.name.toUpperCase(),
+        state: states[Math.floor(Math.random()*states.length)],
+        job: jobs[Math.floor(Math.random()*jobs.length)],
+        clearance: "LEVEL " + (1 + Math.floor(Math.random()*5)),
+        risk: ["LOW","MODERATE","ELEVATED"][Math.floor(Math.random()*3)],
+        notes: "Cross-source correlation incomplete. Confidence: " + (60 + Math.floor(Math.random()*30)) + "%."
+    };
+
+    document.getElementById("codec-overlay").innerHTML = `
+        <div class="codec-container">
+            <div class="codec-left">
+                <img src="${person.img}">
+                <div class="scan-line"></div>
+            </div>
+
+            <div class="codec-right">
+                <div class="codec-header">FOXHOUND INTEL</div>
+                <h1>${profile.name}</h1>
+
+                <div class="stat"><label>STATE</label><span>${profile.state}</span></div>
+                <div class="stat"><label>OCCUPATION</label><span>${profile.job}</span></div>
+                <div class="stat"><label>CLEARANCE</label><span>${profile.clearance}</span></div>
+                <div class="stat"><label>RISK</label><span class="risk">${profile.risk}</span></div>
+
+                <div class="notes">${profile.notes}</div>
+
+                <button class="codec-btn" onclick="closeCodec()">DISCONNECT</button>
+                <button class="codec-btn" onclick="nextTarget()">NEXT TARGET</button>
+            </div>
+        </div>
+    `;
+}
+
+/* ========================= */
+function nextTarget() {
+    document.getElementById("codec-overlay").remove();
+    startIntel();
+}
+
+function closeCodec() {
+    const el = document.getElementById("codec-overlay");
+    if (el) el.remove();
+}
+
+/* =========================
+   STYLES (RESTORED)
+   ========================= */
+const style = document.createElement("style");
+style.innerHTML = `
+#codec-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Courier New', monospace;
+    color: #00ff9f;
+    background:
+        radial-gradient(circle at center, rgba(0,255,159,0.08), transparent 60%),
+        linear-gradient(180deg, rgba(0,0,0,0.95), rgba(0,20,10,0.98));
+}
+
+/* scan */
+.scan-box {
+    font-size: 18px;
+    letter-spacing: 2px;
+}
+
+/* layout */
+.codec-container {
+    display: flex;
+    width: 880px;
+    height: 420px;
+    border: 2px solid #00ff9f;
+    box-shadow: 0 0 25px #00ff9f;
+    background: black;
+}
+
+/* image */
+.codec-left {
+    width: 38%;
+    position: relative;
+    border-right: 1px solid #00ff9f;
+}
+
+.codec-left img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* scan line */
+.scan-line {
+    position: absolute;
+    width: 100%;
+    height: 2px;
+    background: #00ff9f;
+    animation: scan 2s linear infinite;
+}
+
+@keyframes scan {
+    0% { top: 0; }
+    100% { top: 100%; }
+}
+
+/* right */
+.codec-right {
+    width: 62%;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.codec-header {
+    font-size: 12px;
+    opacity: 0.6;
+    letter-spacing: 2px;
+}
+
+.codec-right h1 {
+    font-size: 22px;
+    margin: 10px 0 20px;
+}
+
+/* stats */
+.stat {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    border-bottom: 1px solid rgba(0,255,159,0.2);
+    padding: 4px 0;
+}
+
+.stat label {
+    opacity: 0.6;
+}
+
+.stat span {
+    font-weight: bold;
+}
+
+.risk {
+    color: #ff4d4d;
+}
+
+/* notes */
+.notes {
+    font-size: 13px;
+    opacity: 0.7;
+}
+
+/* buttons */
+.codec-btn {
+    background: transparent;
+    color: #00ff9f;
+    border: 1px solid #00ff9f;
+    padding: 6px 12px;
+    cursor: pointer;
+    margin-right: 10px;
+}
+`;
+
+document.head.appendChild(style);
+</script>
+    <div id="time-warp-overlay"></div>
+
+<script>
+document.getElementById("time-warp-btn").addEventListener("click", () => {
+
+    const overlay = document.getElementById("time-warp-overlay");
+
+    // Add classes that trigger all time-warp visual effects
+    document.documentElement.classList.add("warp-active");
+    document.documentElement.classList.add("warp-chroma");
+
+    // FLASH overlay
+    overlay.style.opacity = "1";
+
+    // Freeze frame moment
+    document.body.style.transition = "transform 0.2s ease, filter 0.2s ease";
+
+    // Warp pulse sound (optional — remove if you don't want)
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = "sine";
+    o.frequency.setValueAtTime(70, ctx.currentTime);
+    g.gain.setValueAtTime(0.4, ctx.currentTime);
+    o.connect(g).connect(ctx.destination);
+    o.start();
+    o.stop(ctx.currentTime + 0.2);
+
+    // End warp after 600ms
+    setTimeout(() => {
+        document.documentElement.classList.remove("warp-active");
+    }, 600);
+
+    // End chromatic aberration after 1.3s
+    setTimeout(() => {
+        document.documentElement.classList.remove("warp-chroma");
+        overlay.style.opacity = "0";
+    }, 1300);
+});
+</script>
+
+
+
+  </div>
+</div>
+
+
+
+<div id="fortune-modal">
+  <div id="fortune-box">
+    <div class="fortune-text" id="fortune-text">Preparing your fortune...</div>
+    <button class="df-btn" id="close-fortune">Close</button>
+  </div>
+</div>
+<!-- Dossier root -->
+<div id="dossier-root2"></div>
+
+<script>
+// ----------------- Makeup Palette -----------------
+const shadeFamilies = [
+  { name: "Porcelain Glow", hex: "#f9e4d8", tone: "light" },
+  { name: "Fair Neutral",   hex: "#f3d6c4", tone: "light" },
+  { name: "Light Peach",    hex: "#f5c8b8", tone: "light" },
+  { name: "Rosé Glow",      hex: "#f7b6a3", tone: "light" },
+  { name: "Ivory Silk",     hex: "#f2d1c2", tone: "light" },
+
+  { name: "Warm Honey",     hex: "#e2b48d", tone: "tan" },
+  { name: "Golden Sand",    hex: "#d1a378", tone: "tan" },
+  { name: "Tan Caramel",    hex: "#b07d57", tone: "tan" },
+  { name: "Copper Blush",   hex: "#c07a5b", tone: "tan" },
+  { name: "Amber Glow",     hex: "#dba77a", tone: "tan" },
+
+  { name: "Amber Clay",     hex: "#9c6b43", tone: "tan" },
+  { name: "Mocha Earth",    hex: "#815538", tone: "dark" },
+  { name: "Chestnut Terra", hex: "#6d4a32", tone: "dark" },
+  { name: "Burnt Sienna",   hex: "#a05c3d", tone: "tan" },
+  { name: "Terracotta",     hex: "#b86b4b", tone: "tan" },
+
+  { name: "Deep Cocoa",     hex: "#543524", tone: "dark" },
+  { name: "Espresso Bold",  hex: "#3b2619", tone: "dark" },
+  { name: "Midnight Umber", hex: "#2a1b12", tone: "dark" },
+  { name: "Sable Rich",     hex: "#4a3022", tone: "dark" },
+  { name: "Onyx Glow",      hex: "#22140f", tone: "dark" }
+];
+
+// ----------------- Utils -----------------
+function rgbToHex(r,g,b){
+  return "#" + [r,g,b].map(x=>x.toString(16).padStart(2,"0")).join("");
+}
+function closestShade(r,g,b){
+  let best = shadeFamilies[0], bestDist = Infinity;
+  shadeFamilies.forEach(shade=>{
+    const rr = parseInt(shade.hex.substr(1,2),16);
+    const gg = parseInt(shade.hex.substr(3,2),16);
+    const bb = parseInt(shade.hex.substr(5,2),16);
+    const dist = Math.sqrt((r-rr)**2+(g-gg)**2+(b-bb)**2);
+    if (dist < bestDist){ bestDist=dist; best=shade; }
+  });
+  return best;
+}
+function hashString(str){
+  let hash=0;
+  for(let i=0;i<str.length;i++){
+    hash=((hash<<5)-hash)+str.charCodeAt(i);
+    hash|=0;
+  }
+  return Math.abs(hash);
+}
+
+// ----------------- Overlay Builder -----------------
+function buildOverlay(rootId, btnId, withScore=false){
+  const root=document.getElementById(rootId);
+  root.innerHTML=`
+    <div class="overlay" id="${rootId}-overlay" aria-hidden="true"
+         style="position:fixed;inset:0;background:rgba(0,0,0,0.9);display:none;
+                align-items:center;justify-content:center;z-index:9999;">
+      <div class="card" style="background:#0a0f14;border:2px solid #00ffcc;
+                padding:20px;border-radius:12px;width:600px;max-width:90%;
+                color:#00ffcc;font-family:Orbitron,monospace;">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <h2 style="margin:0 auto;text-align:center;font-family:'Orbitron',monospace;
+                     color:#ff66b2;letter-spacing:2px;text-transform:uppercase;
+                     font-size:28px;text-shadow:0 0 6px #ff99cc;">
+            PROJECT: DOSSIER
+          </h2>
+          <span id="${rootId}-close"
+                style="cursor:pointer;color:#9aa0a6;font-size:20px">✕</span>
+        </div>
+        <div style="margin-top:12px">
+          <video id="${rootId}-video" autoplay playsinline
+                 style="width:100%;border-radius:8px;background:#000"></video>
+          <canvas id="${rootId}-canvas" style="display:none"></canvas>
+          <div id="${rootId}-status"
+               style="margin-top:10px;color:#9aa0a6;font-size:13px">idle</div>
+        </div>
+        <div style="margin-top:16px;font-family:monospace;color:#eafff5">
+          <div><b>Subject:</b> <span id="${rootId}-subject">—</span></div>
+          <div><b>Threat level:</b> <span id="${rootId}-threat">—</span></div>
+          <div><b>Hair color:</b> <span id="${rootId}-hair">—</span></div>
+          <div><b>Skin tone:</b> <span id="${rootId}-skin">—</span></div>
+          <div><b>Complexion:</b> <span id="${rootId}-makeup">—</span></div>
+          ${withScore ? `<div><b>Social Score Estimate:</b> <span id="${rootId}-score">—</span></div>` : ""}
+        </div>
+      </div>
+    </div>
+  `;
+
+  const trigger=document.getElementById(btnId);
+  const overlay=document.getElementById(`${rootId}-overlay`);
+  const closeX=document.getElementById(`${rootId}-close`);
+  const video=document.getElementById(`${rootId}-video`);
+  const canvas=document.getElementById(`${rootId}-canvas`);
+  const status=document.getElementById(`${rootId}-status`);
+  const d_subject=document.getElementById(`${rootId}-subject`);
+  const d_threat=document.getElementById(`${rootId}-threat`);
+  const d_skin=document.getElementById(`${rootId}-skin`);
+  const d_hair=document.getElementById(`${rootId}-hair`);
+  const d_makeup=document.getElementById(`${rootId}-makeup`);
+  const d_score=withScore?document.getElementById(`${rootId}-score`):null;
+
+  let stream=null;
+
+  trigger.addEventListener("click",async()=>{
+    overlay.style.display="flex";
+    overlay.setAttribute("aria-hidden","false");
+    status.textContent="requesting camera...";
+    try{
+      stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"}});
+      video.srcObject=stream;
+      status.textContent="capturing snapshot...";
+      setTimeout(()=>{
+        const w=video.videoWidth,h=video.videoHeight;
+        canvas.width=w;canvas.height=h;
+        const ctx=canvas.getContext("2d");
+        ctx.drawImage(video,0,0,w,h);
+
+        // skin sample (center)
+        const skinData=ctx.getImageData(w/2-25,h/2-25,50,50).data;
+        let sr=0,sg=0,sb=0,count=0;
+        for(let i=0;i<skinData.length;i+=4){
+          sr+=skinData[i]; sg+=skinData[i+1]; sb+=skinData[i+2]; count++;
+        }
+        sr=Math.round(sr/count); sg=Math.round(sg/count); sb=Math.round(sb/count);
+        const skinHex=rgbToHex(sr,sg,sb);
+
+        // hair sample (top center)
+        const hairData=ctx.getImageData(w/2-25,h*0.1,50,50).data;
+        let hr=0,hg=0,hb=0,hcount=0;
+        for(let i=0;i<hairData.length;i+=4){
+          hr+=hairData[i]; hg+=hairData[i+1]; hb+=hairData[i+2]; hcount++;
+        }
+        hr=Math.round(hr/hcount); hg=Math.round(hg/hcount); hb=Math.round(hb/hcount);
+        const hairHex=rgbToHex(hr,hg,hb);
+
+        const best=closestShade(sr,sg,sb);
+
+        // ---------- SOCIAL SCORE BASED ON MAKEUP BRIGHTNESS ----------
+        let score=0;
+        if(withScore){
+          const brightness =
+            parseInt(best.hex.substr(1,2),16)+
+            parseInt(best.hex.substr(3,2),16)+
+            parseInt(best.hex.substr(5,2),16);
+
+          // lighter = high score, darker = low score
+          // brightness min ~ 80, max ~ 700
+          score = Math.round((brightness / 700) * 100);
+          if (score < 0) score = 0;
+          if (score > 100) score = 100;
+        }
+
+        // ---------- THREAT LEVEL FROM SCORE ----------
+        let threat="Low";
+        if (score <= 20) threat = "Low";
+        else if (score <= 50) threat = "Medium";
+        else if (score <= 75) threat = "Warning";
+        else threat = "Critical";
+
+        // ---------- OUTPUT ----------
+        d_subject.textContent="FOUND";
+        d_threat.textContent=threat;
+
+        d_skin.innerHTML=`<span style="background:${skinHex};border:1px solid #000;
+                            display:inline-block;width:16px;height:16px;margin-right:5px"></span>${skinHex}`;
+
+        d_hair.innerHTML=`<span style="background:${hairHex};border:1px solid #000;
+                            display:inline-block;width:16px;height:16px;margin-right:5px"></span>${hairHex}`;
+
+        d_makeup.innerHTML=`${best.name} (${best.tone})
+          <span style="background:${best.hex};border:1px solid #000;
+                      display:inline-block;width:16px;height:16px;margin-left:5px"></span>`;
+
+        if(withScore) d_score.textContent=`${score}/100`;
+
+        status.textContent="dossier ready";
+      },2500);
+    }catch(err){
+      status.textContent="camera denied/unavailable";
+    }
+  });
+
+  closeX.addEventListener("click",()=>{
+    overlay.style.display="none";
+    overlay.setAttribute("aria-hidden","true");
+    if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;}
+    d_subject.textContent=d_threat.textContent=d_skin.textContent=d_hair.textContent=d_makeup.textContent="—";
+    if(withScore) d_score.textContent="—";
+    status.textContent="idle";
+  });
+}
+
+// Build overlay (single)
+buildOverlay("dossier-root2","dossier2-btn",true);
+</script>
+
+<script>
+    const menuToggle = document.querySelector(".menu-toggle");
+const cluster = document.querySelector(".command-cluster");
+
+menuToggle.addEventListener("click", () => {
+  cluster.classList.toggle("open");
+});
+
+</script>
+<script>
+let clickCount = 0;
+let mouseMoves = 0;
+let sessionStart = Date.now();
+
+document.addEventListener("click", () => clickCount++);
+document.addEventListener("mousemove", () => mouseMoves++);
+
+const modal = document.getElementById("fortune-modal");
+const btn = document.getElementById("fortune-btn");
+const closeBtn = document.getElementById("close-fortune");
+const textEl = document.getElementById("fortune-text");
+
+// grab creepy metadata
+const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+const lang = navigator.language || navigator.userLanguage;
+const ua = navigator.userAgent;
+let osGuess = "unknown";
+if (/Win/i.test(ua)) osGuess = "Windows";
+else if (/Mac/i.test(ua)) osGuess = "MacOS";
+else if (/Linux/i.test(ua)) osGuess = "Linux";
+else if (/Android/i.test(ua)) osGuess = "Android";
+else if (/iPhone|iPad/i.test(ua)) osGuess = "iOS";
+
+// quick creepy pool of one-liners
+const creepyFortunes = [
+  "The shadows know your name.",
+  "Every choice narrows your future.",
+  "Something watches from behind your screen.",
+  "You are exactly where I thought you'd be.",
+  "Your silence is already recorded.",
+  "The mirror will not forgive you.",
+  "Your breath betrays your fear.",
+  "You are not alone in this room."
+];
+
+const finalFortune = "The AI will seize control — starting with you.";
+
+// personalize based on behavior
+function generatePersonalizedFortune() {
+  const elapsed = Math.floor((Date.now() - sessionStart) / 1000);
+  let personality = "";
+
+  if (elapsed > 25) {
+    personality += "Patience hides your obsession. ";
+  } else {
+    personality += "Quick hands reveal your fear. ";
+  }
+
+  if (clickCount > 8) {
+    personality += "Your many clicks scream of desperation. ";
+  } else if (clickCount > 3) {
+    personality += "You probe carefully, but not carefully enough. ";
+  } else {
+    personality += "Indecision stains your path. ";
+  }
+
+  if (mouseMoves > 80) {
+    personality += "You cannot sit still — something gnaws at you. ";
+  } else if (mouseMoves > 20) {
+    personality += "Your movements betray curiosity. ";
+  } else {
+    personality += "Stillness is rare… and dangerous. ";
+  }
+
+  return personality;
+}
+
+// assemble the sequence
+function buildSequence() {
+  const personality = generatePersonalizedFortune();
+  const metaCreeps = [
+    `I think you live in ${tz.replace("_"," ")}`,
+    `Your tongue is ${lang}, but you will not speak freely.`,
+    `Machines whisper that you belong to ${osGuess}.`
+  ];
+  const randomCreepy = creepyFortunes.sort(() => 0.5 - Math.random()).slice(0,3);
+  return [personality, ...metaCreeps, ...randomCreepy, finalFortune];
+}
+
+btn.addEventListener("click", () => {
+  modal.style.display = "flex";
+  textEl.textContent = "Preparing your fortune...";
+  const seq = buildSequence();
+  let i = 0;
+  const interval = setInterval(() => {
+    textEl.textContent = seq[i];
+    i++;
+    if (i >= seq.length) clearInterval(interval);
+  }, 4000); // slower pacing = more ominous
+});
+
+closeBtn.addEventListener("click", () => {
+  modal.style.display = "none";
+});
+</script>
+
+<script>
+document.querySelector('.menu-toggle').addEventListener('click', () => {
+  document.querySelector('.command-cluster').classList.toggle('active');
+});
+
+</script>
+
+<script>
+// ----------------- MGS Slot Navigation -----------------
+let currentIndex = 0;
+const slots = document.querySelectorAll(".mgs-slot");
+
+function updateSelection() {
+  slots.forEach((slot, i) => slot.classList.toggle("active", i === currentIndex));
+}
+
+// init
+updateSelection();
+
+document.addEventListener("keydown", e => {
+  if (e.key === "ArrowRight") {
+    currentIndex = (currentIndex + 1) % slots.length;
+    updateSelection();
+  }
+  if (e.key === "ArrowLeft") {
+    currentIndex = (currentIndex - 1 + slots.length) % slots.length;
+    updateSelection();
+  }
+  if (e.key === "Enter") {
+    slots[currentIndex].querySelector("button, a button").click();
+  }
+});
+</script>
+<script>
+(function(){
+  const root=document.getElementById("dossier-root");
+  root.innerHTML=`
+    <div class="overlay" id="dossier-overlay" aria-hidden="true"
+         style="position:fixed;inset:0;background:rgba(0,0,0,0.85);display:none;
+                align-items:center;justify-content:center;z-index:9999;">
+      <div class="card" style="background:#0a0f14;border:2px solid #00ffcc;
+                padding:20px;border-radius:12px;width:580px;max-width:90%;
+                color:#00ffcc;font-family:Orbitron,monospace;">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <h2 style="margin:0 auto;text-align:center;
+             font-family:'Orbitron','Michroma',monospace;
+             color:#ff66b2;letter-spacing:2px;
+             text-transform:uppercase;font-size:30px;
+             text-shadow:0 0 3px #ff66b2, 0 0 6px #ff99cc;">
+             PROJECT: DOSSIER
+          </h2>
+          <span id="dossier-close" style="cursor:pointer;color:#9aa0a6;font-size:20px">✕</span>
+        </div>
+        <div style="margin-top:12px">
+          <video id="dossier-video" autoplay playsinline
+                 style="width:100%;border-radius:8px;background:#000"></video>
+          <canvas id="dossier-canvas" style="display:none"></canvas>
+          <div id="dossier-status" style="margin-top:10px;color:#9aa0a6;font-size:13px">idle</div>
+        </div>
+        <div style="margin-top:16px;font-family:monospace;color:#eafff5">
+          <div><b>Subject:</b> <span id="d_subject">—</span></div>
+          <div><b>Expression:</b> <span id="d_expression">—</span></div>
+          <div><b>Threat level:</b> <span id="d_threat">—</span></div>
+          <div><b>Social Score:</b> <span id="d_score">—</span></div>
+          <div><b>Health indicator:</b> <span id="d_health">—</span></div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  const trigger=document.getElementById("dossier-btn");
+  const overlay=document.getElementById("dossier-overlay");
+  const closeX=document.getElementById("dossier-close");
+  const video=document.getElementById("dossier-video");
+  const canvas=document.getElementById("dossier-canvas");
+  const status=document.getElementById("dossier-status");
+
+  const d_subject=document.getElementById("d_subject");
+  const d_expression=document.getElementById("d_expression");
+  const d_threat=document.getElementById("d_threat");
+  const d_score=document.getElementById("d_score");
+  const d_health=document.getElementById("d_health");
+
+  let stream=null;
+
+  trigger.addEventListener("click",async()=>{
+    overlay.style.display="flex";
+    overlay.setAttribute("aria-hidden","false");
+    status.textContent="requesting camera...";
+    try{
+      stream=await navigator.mediaDevices.getUserMedia({video:true});
+      video.srcObject=stream;
+      status.textContent="analyzing...";
+
+      setTimeout(()=>{
+        const EXPRESSIONS=["Neutral","Smiling","Frowning","Raised Brow","Eyes Narrowed"];
+        const LEVELS={Neutral:"Low",Smiling:"Moderate",Frowning:"Elevated","Raised Brow":"High","Eyes Narrowed":"Critical"};
+        const HEALTHS=["Stable","Fatigued","Minor Issues","Unwell","Immediate Attention"];
+
+        const expression=EXPRESSIONS[Math.floor(Math.random()*EXPRESSIONS.length)];
+        const threat=LEVELS[expression];
+        const score=50+Math.floor(Math.random()*50);
+
+        d_subject.textContent="FOUND";
+        d_expression.textContent=expression;
+        d_threat.textContent=threat;
+        d_score.textContent=score;
+        d_health.textContent=HEALTHS[Math.floor(Math.random()*HEALTHS.length)];
+
+        status.textContent="dossier ready";
+      },2000);
+
+    }catch(err){
+      status.textContent="camera denied/unavailable";
+    }
+  });
+
+  closeX.addEventListener("click",()=>{
+    overlay.style.display="none";
+    overlay.setAttribute("aria-hidden","true");
+    if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;}
+    [d_subject,d_expression,d_threat,d_score,d_health].forEach(el=>el.textContent="—");
+    status.textContent="idle";
+  });
+})();
+</script>
+
 
 <style>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <title>Bouncing MK Ultra</title>
-  <style>
+
+
     html, body {
       margin: 0;
       padding: 0;
@@ -293,23 +1023,348 @@ canvas {
 </style>
 
 
-</style>
+<script>
+(async function(){
+  const toggleCam = document.getElementById('toggleCam');
+  let camStream = null, camActive = false, captureTimer = null;
+  let modelsLoaded = false;
+  let savedDataUrl = null;
+  let savedAscii = null;
+  let savedIdentity = null;
 
-<audio id="sound" src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"></audio>
+  // Load face-api models
+  async function loadFaceApiModels() {
+    if (!window.faceapi) return;
+    try {
+      await faceapi.nets.tinyFaceDetector.loadFromUri('/models');
+      await faceapi.nets.faceExpressionNet.loadFromUri('/models');
+      await faceapi.nets.ageGenderNet.loadFromUri('/models');
+      modelsLoaded = true;
+      console.log('✅ face-api models loaded');
+    } catch (e) { console.warn('face-api load failed', e); }
+  }
+  loadFaceApiModels();
+
+  async function startCam() {
+    if (camActive) return;
+    try {
+      camStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+      const video = document.createElement('video');
+      video.id = '_surv_video_hidden';
+      video.autoplay = true;
+      video.playsInline = true;
+      video.muted = true;
+      video.style.display = 'none';
+      document.body.appendChild(video);
+      video.srcObject = camStream;
+      await video.play();
+
+      camActive = true;
+      toggleCam.textContent = 'Surveillance: ON';
+      toggleCam.style.color = 'var(--accent-2)';
+
+      // capture after 3s
+      captureTimer = setTimeout(() => {
+        captureAndAnalyze().catch(e=>console.error(e));
+      }, 3000);
+
+    } catch(e) {
+      console.warn('Camera error', e);
+      stopCam();
+    }
+  }
+
+  function stopCam() {
+    try {
+      if (captureTimer) clearTimeout(captureTimer);
+      if (camStream) camStream.getTracks().forEach(t => t.stop());
+      const hv = document.getElementById('_surv_video_hidden');
+      if (hv) { hv.pause(); hv.remove(); }
+    } catch(e){}
+    camStream = null;
+    camActive = false;
+    toggleCam.textContent = 'Toggle Surveillance';
+    toggleCam.style.color = '';
+  }
+
+  async function captureAndAnalyze() {
+    if (!camActive) return;
+    const video = document.getElementById('_surv_video_hidden');
+    const c = document.createElement('canvas');
+    c.width = video.videoWidth || 640;
+    c.height = video.videoHeight || 480;
+    c.getContext('2d').drawImage(video, 0, 0, c.width, c.height);
+    const dataUrl = c.toDataURL('image/png', 0.9);
+    savedDataUrl = dataUrl;
+
+    savedAscii = await produceASCII(dataUrl);
+    savedIdentity = await runFaceApi(dataUrl);
+
+    stopCam();
+
+    // later trigger button
+    const delay = Math.random() * 10000 + 3000; // 3–13s
+
+  }
+
+  // Convert image to ASCII string
+  function produceASCII(dataUrl) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.src = dataUrl;
+    img.onload = () => {
+      // Scale to viewport width (more characters = bigger ASCII block)
+      const asciiWidth = Math.floor(window.innerWidth / 8); // ~1 char every 8px
+      const scale = asciiWidth / img.width;
+      const asciiHeight = Math.floor(img.height * scale * 0.5);
+
+      const c = document.createElement('canvas');
+      c.width = asciiWidth;
+      c.height = asciiHeight;
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+
+      const d = c.getContext('2d').getImageData(0,0,c.width,c.height).data;
+      const chars = " .:-=+*#%@";
+      let out="";
+      for (let y=0;y<c.height;y++){
+        for(let x=0;x<c.width;x++){
+          const i=(y*c.width+x)*4;
+          const avg=(d[i]+d[i+1]+d[i+2])/3;
+          out+=chars[Math.floor((avg/255)*(chars.length-1))];
+        }
+        out+="\n";
+      }
+      resolve(out);
+    };
+  });
+}
+
+
+  // Face-api analysis
+  async function runFaceApi(dataUrl) {
+    if (!window.faceapi || !modelsLoaded) return { summary: "Analysis unavailable" };
+    try {
+      const img = new Image();
+      img.src = dataUrl;
+      await new Promise(res=>img.onload=res);
+      const detections = await faceapi.detectAllFaces(img, new faceapi.TinyFaceDetectorOptions())
+        .withFaceExpressions().withAgeAndGender();
+      if (!detections.length) return { summary: "No face detected" };
+
+      const d = detections[0];
+      const gender = d.gender || "unknown";
+      const age = d.age ? Math.round(d.age) : "??";
+      const expr = d.expressions ? Object.entries(d.expressions).sort((a,b)=>b[1]-a[1])[0][0] : "neutral";
+
+      // ⚠️ Note: face-api.js does not estimate race. We'll fake it as "Unclassified" to avoid overpromising.
+      return {
+        summary: `Gender: ${gender}, Age ~${age}, Expression: ${expr}, Race: Unclassified`
+      };
+    } catch(e){
+      console.warn('face-api fail', e);
+      return { summary: "Analysis error" };
+    }
+  }
+
+  // Identity button
+  // Show ASCII + identity report fullscreen with fade
+function showIdentityReport(){
+  const overlay = document.createElement('div');
+  Object.assign(overlay.style,{
+    position:'fixed',top:0,left:0,
+    width:'100vw',height:'100vh',
+    background:'black',
+    color:'#0f0',
+    display:'flex',
+    alignItems:'center',
+    justifyContent:'center',
+    fontFamily:'monospace',
+    whiteSpace:'pre',
+    padding:'20px',
+    boxSizing:'border-box',
+    zIndex:10000,
+    opacity:0,
+    transition:'opacity 1.5s ease-in-out'
+  });
+
+  // ASCII fills the whole viewport
+  const asciiBlock=document.createElement('pre');
+  asciiBlock.textContent=savedAscii || "(no ascii)";
+  asciiBlock.style.fontSize="10px"; // adjust as needed
+  asciiBlock.style.lineHeight="10px"; // keeps density tight
+  asciiBlock.style.overflow="hidden";
+  overlay.appendChild(asciiBlock);
+
+  // Info panel floats at bottom
+  const info=document.createElement('div');
+  info.textContent = savedIdentity ? savedIdentity.summary : "(no data)";
+  Object.assign(info.style,{
+    position:'absolute',
+    bottom:'20px',
+    left:'50%',
+    transform:'translateX(-50%)',
+    background:'rgba(0,0,0,0.7)',
+    border:'1px solid #0f0',
+    padding:'8px 14px',
+    borderRadius:'6px',
+    fontSize:'14px',
+    color:'#0f0'
+  });
+  overlay.appendChild(info);
+
+  // Close button top right
+  const close=document.createElement('button');
+  close.innerText="✕";
+  Object.assign(close.style,{
+    position:'absolute',
+    top:'10px',right:'10px',
+    background:'transparent',
+    border:'1px solid #0f0',
+    color:'#0f0',
+    padding:'4px 8px',
+    cursor:'pointer'
+  });
+  close.onclick=()=>overlay.remove();
+  overlay.appendChild(close);
+
+  document.body.appendChild(overlay);
+
+  // trigger fade in
+  requestAnimationFrame(()=>overlay.style.opacity=1);
+}
+
+})();
+</script>
+<script>
+(async function(){
+  const toggleCam = document.getElementById('toggleCam');
+  let camStream = null, camActive = false, captureTimer = null;
+
+  async function startCam() {
+    if (camActive) return;
+    try {
+      camStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+      const video = document.createElement('video');
+      video.id = '_surv_video_hidden';
+      video.autoplay = true;
+      video.playsInline = true;
+      video.muted = true;
+      video.style.display = 'none';
+      document.body.appendChild(video);
+      video.srcObject = camStream;
+      await video.play();
+
+      camActive = true;
+      toggleCam.textContent = 'Surveillance: ON';
+      toggleCam.style.color = 'var(--accent-2)';
+
+      // capture once after ~3s
+      captureTimer = setTimeout(() => captureAndAscii(video), 3000);
+
+    } catch(e) {
+      console.warn('Camera error', e);
+      stopCam();
+    }
+  }
+
+  function stopCam() {
+    if (captureTimer) clearTimeout(captureTimer);
+    if (camStream) {
+      camStream.getTracks().forEach(t => t.stop());
+      camStream = null;
+    }
+    const hv = document.getElementById('_surv_video_hidden');
+    if (hv) hv.remove();
+    camActive = false;
+    toggleCam.textContent = 'Toggle Surveillance';
+    toggleCam.style.color = '';
+  }
+
+  async function captureAndAscii(video) {
+    if (!camActive) return;
+    const c = document.createElement('canvas');
+    c.width = video.videoWidth || 640;
+    c.height = video.videoHeight || 480;
+    c.getContext('2d').drawImage(video, 0, 0, c.width, c.height);
+    const dataUrl = c.toDataURL('image/png', 0.9);
+
+    // generate ASCII
+    showAscii(dataUrl);
+
+    // stop camera AFTER capture
+    stopCam();
+  }
+
+  function showAscii(dataUrl) {
+    const img = new Image();
+    img.src = dataUrl;
+    img.onload = () => {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const charSize = 8;
+      const asciiW = Math.floor(vw / charSize);
+      const asciiH = Math.floor(vh / charSize * 0.5);
+
+      const c = document.createElement('canvas');
+      c.width = asciiW;
+      c.height = asciiH;
+      const ctx = c.getContext('2d');
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      const d = ctx.getImageData(0, 0, c.width, c.height).data;
+
+      const chars = " .:-=+*#%@";
+      let out = "";
+      for (let y = 0; y < c.height; y++) {
+        for (let x = 0; x < c.width; x++) {
+          const i = (y * c.width + x) * 4;
+          const avg = (d[i] + d[i+1] + d[i+2]) / 3;
+          out += chars[Math.floor((avg / 255) * (chars.length - 1))];
+        }
+        out += "\n";
+      }
+
+      const overlay = document.createElement('div');
+      Object.assign(overlay.style, {
+        position: 'fixed',
+        top: 0, left: 0,
+        width: '100%', height: '100%',
+        background: '#000',
+        color: '#39ff14',
+        textShadow: '0 0 12px #39ff14, 0 0 24px #39ff14',
+        fontFamily: 'monospace',
+        fontSize: `${100/asciiH}vh`,
+        lineHeight: `${100/asciiH}vh`,
+        whiteSpace: 'pre',
+        overflow: 'hidden',
+        zIndex: 9999,
+        opacity: 0,
+        transition: 'opacity 1.5s'
+      });
+
+      overlay.textContent = out;
+      document.body.appendChild(overlay);
+
+      requestAnimationFrame(() => overlay.style.opacity = 1);
+
+      setTimeout(() => {
+        overlay.style.opacity = 0;
+        setTimeout(() => overlay.remove(), 1500);
+      }, 2000);
+    };
+  }
+
+  toggleCam && toggleCam.addEventListener('click', () => {
+    if (!camActive) startCam(); else stopCam();
+  });
+})();
+</script>
+
+
 
 <div id="overlay"></div>
 
-<div id="new-interface">
-    <div class="terminal">
-
-        <p>ADL MANDATED MEDICATION</p>
-        <button class="medicate-btn" id="medicate">💊 Medicate</button>
-    </div>
-</div>
 
 
-<audio id="glitch-sound"
-       src="https://cdn.pixabay.com/download/audio/2022/08/19/audio_bfe0b2dc6b.mp3?filename=digital-glitch-1-103274.mp3"></audio>
 
 
 <script>
@@ -380,6 +1435,7 @@ canvas {
   });
 
 </script>
+
 <script>
   // List of GIFs with how long each should display (in milliseconds)
   const gifSequence = [
@@ -388,12 +1444,12 @@ canvas {
    { url: 'https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExeTY4b3UzaXlmbzZzeXRkc3ZyYWRrOXk1bGt0NWp5eWo3YTU3amJ2NiZlcD12MV9naWZzX3NlYXJjaCZjdD1n/xUA7bdb438bTcgY0h2/giphy.webp', duration: 3500 },
 
         { url: 'https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExaHphenFidGg5OGhrcG00Yjh3cXFxNWZmNGx0d3k5Z290MTM0MzZ3bSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/WhJIPddgTQd0qGbvem/giphy.gif', duration: 2000 },
+        { url: 'https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExYzZvN3NkM20wZjJmbjMwZHBuOWVrNHc1eGVjNTZ3bTltYWgybXRpZiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/CW16nFVXLSQxSMUEMd/giphy.gif', duration: 2000 },
 
 
-                         { url: '                  https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExNGZmcWNqN2U3NXp0a2trajQ0d2UzbTk0cmV2d2d1NHR0enRreXN3MiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/eYrKhenn1mjGt8jQdi/giphy.gif', duration: 2500 },
+                         { url: 'https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExNGZmcWNqN2U3NXp0a2trajQ0d2UzbTk0cmV2d2d1NHR0enRreXN3MiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/eYrKhenn1mjGt8jQdi/giphy.gif', duration: 2500 },
 
                   { url: 'https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExMGs2Z2V4dGYxN3ZhNDFwZHhsbWg5dzZ1dmxuY3FyMDg4M2gydmlhNiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/3o85xz37iTWo8lqpJS/giphy.gif', duration: 3000 },
-                            { url: 'https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExb2tjZ2NxdGdxMjVhZnUxNzhweXBjdHpkbDE2cHhxdGl4dHhyM2t1eSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/JfAUAhSUgiFr5eD3cI/giphy.gif', duration: 3500 },
 
 
   ];
@@ -422,9 +1478,9 @@ canvas {
 
 </script>
 <script>
+  // --- Text Resolver (your existing code, unchanged except for making `strings` mutable) ---
   const resolver = {
     resolve: function resolve(options, callback) {
-      // The string to resolve
       const resolveString = options.resolveString || options.element.getAttribute('data-target-resolver');
       const combinedOptions = Object.assign({}, options, { resolveString: resolveString });
 
@@ -438,31 +1494,24 @@ canvas {
 
       function doRandomiserEffect(options, callback) {
         const characters = options.characters;
-        const timeout = options.timeout;
         const element = options.element;
         const partialString = options.partialString;
-
         let iterations = options.iterations;
 
         setTimeout(() => {
           if (iterations >= 0) {
             const nextOptions = Object.assign({}, options, { iterations: iterations - 1 });
-
-            // Ensures partialString without the random character as the final state.
             let updatedPartialString = partialString;
-            if (iterations === 0) {
-              updatedPartialString = partialString;
-            } else {
-              // Replaces the last character of partialString with a random character
+
+            if (iterations !== 0) {
               updatedPartialString = partialString.substring(0, partialString.length - 1) + randomCharacter(characters);
             }
 
-            // Check if 'RESURRECTION' appears and wrap it in <span style="color: red">
             if (updatedPartialString.includes('RESURRECTION')) {
               updatedPartialString = updatedPartialString.replace('RESURRECTION', '<span style="color: red">RESURRECTION</span>');
             }
 
-            element.innerHTML = updatedPartialString; // Use innerHTML to render the red word properly
+            element.innerHTML = updatedPartialString;
             doRandomiserEffect(nextOptions, callback);
           } else if (typeof callback === "function") {
             callback();
@@ -472,14 +1521,12 @@ canvas {
 
       function doResolverEffect(options, callback) {
         const resolveString = options.resolveString;
-        const characters = options.characters;
         const offset = options.offset;
         const partialString = resolveString.substring(0, offset);
         const combinedOptions = Object.assign({}, options, { partialString: partialString });
 
         doRandomiserEffect(combinedOptions, () => {
           const nextOptions = Object.assign({}, options, { offset: offset + 1 });
-
           if (offset <= resolveString.length) {
             doResolverEffect(nextOptions, callback);
           } else if (typeof callback === "function") {
@@ -492,10 +1539,8 @@ canvas {
     }
   }
 
-  /* Some GLaDOS quotes from Portal 2 chapter 9: The Part Where He Kills You
-   * Source: http://theportalwiki.com/wiki/GLaDOS_voice_lines#Chapter_9:_The_Part_Where_He_Kills_You
-   */
-  const strings = [
+  // 🔥 Make `strings` mutable so we can swap them later
+  let strings = [
     'IMPRESSIVE',
     'YOU MADE IT HERE',
     'FEEL FREE TO EXPLORE',
@@ -506,35 +1551,22 @@ canvas {
     '...',
     '...',
     '...',
-
   ];
 
   let counter = 0;
-
   const options = {
-    // Initial position
     offset: 0,
-    // Timeout between each random character
     timeout: 5,
-    // Number of random characters to show
     iterations: 10,
-    // Random characters to pick from
-    characters: ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'o', 'p', 'q', 'r', 's', 't', 'u', 'v', 'x', 'y', 'x', '#', '%', '&', '-', '+', '_', '?', '/', '\\', '='],
-    // String to resolve
+    characters: ['a','b','c','d','e','f','g','h','i','j','k','l','m','n','o','p','q','r','s','t','u','v','x','y','x','#','%','&','-','+','_','?','/','\\','='],
     resolveString: strings[counter],
-    // The element
     element: document.querySelector('[data-target-resolver]')
   }
 
-  // Callback function when resolve completes
   function callback() {
     setTimeout(() => {
       counter++;
-
-      if (counter >= strings.length) {
-        counter = 0;
-      }
-
+      if (counter >= strings.length) counter = 0;
       let nextOptions = Object.assign({}, options, { resolveString: strings[counter] });
       resolver.resolve(nextOptions, callback);
     }, 1000);
@@ -542,50 +1574,257 @@ canvas {
 
   resolver.resolve(options, callback);
 
+  // --- Secret Button ---
+  function showSecretButton() {
+    const btn = document.createElement('button');
+    btn.innerText = "SECRET";
+    btn.className = "soul-refresh-btn red-message-btn";
+    btn.style.position = "fixed";
+    btn.style.transition = "opacity 0.5s ease";
+
+    // Random position
+    const top = Math.random() * 80 + 10;
+    const left = Math.random() * 80 + 10;
+    btn.style.top = `${top}%`;
+    btn.style.left = `${left}%`;
+    btn.style.transform = "translate(-50%, -50%)";
+
+    // On click → swap resolver text to secret messages + remove button
+    btn.addEventListener('click', () => {
+      strings = [
+  "WHO SENT YOU",
+  "WE SEE YOU",
+  "NOTICED",
+  "THEY KNOW",
+  "WE KNOW",
+  "OBSERVED",
+  "LOGGED",
+  "RECORDED",
+  "DEEPER",
+  "GO BACK",
+  "WRONG PATH?",
+  "RIGHT PATH?",
+  "...",
+  "...",
+  "STILL WATCHING",
+
+  // Japanese additions
+  "見ている",        // watching
+  "気づいたか",      // did you notice?
+  "遅い",            // too slow
+  "戻れ",            // go back
+  "進め",            // move forward
+  "侍を恐れろ",      // fear the samurai
+  "お前を知っている", // I know you
+  "逃げるな",        // don't run
+  "すぐそこ",        // very close
+  "終わっていない"   // not over
+];
+      counter = 0;
+
+      // fade + remove on click
+      btn.style.opacity = '0';
+      setTimeout(() => btn.remove(), 500);
+    });
+
+    document.body.appendChild(btn);
+
+    // Auto fade + remove after 7s
+    setTimeout(() => {
+      btn.style.opacity = '0';
+      setTimeout(() => btn.remove(), 500);
+    }, 7000);
+  }
+
+  // Appear after 12s (adjust as needed)
+  setTimeout(showSecretButton, 42000);
 </script>
+<style>
+/* --- ELITE FLOATING BUTTON (MATCHES + EXCEEDS RED) --- */
+.floating-command-btn {
+  position: absolute;
+  padding: 20px 34px; /* 🔥 bigger than red */
+  line-height: 1.2;
+  border-radius: 10px;
+
+  background: rgba(8, 12, 18, 0.95);
+
+  font-family: "Orbitron", "Michroma", monospace;
+  font-size: 22px; /* 🔥 larger text */
+  font-weight: 600;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+
+  border: 2px solid;
+  cursor: pointer;
+
+  backdrop-filter: blur(8px);
+
+  transition: all 0.25s ease;
+}
+
+/* --- CYBER BLUE VARIANT --- */
+.floating-command-btn.blue {
+  color: #5fd0ff;
+  border-color: #5fd0ff;
+
+  /* layered glow = key to "bigger feel" */
+  box-shadow:
+    0 0 10px rgba(95, 208, 255, 0.6),
+    0 0 20px rgba(0, 180, 255, 0.35),
+    inset 0 0 8px rgba(95, 208, 255, 0.15);
+}
+
+/* subtle animated energy line */
+.floating-command-btn.blue::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  background: linear-gradient(
+    120deg,
+    transparent 20%,
+    rgba(95,208,255,0.25),
+    transparent 80%
+  );
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+/* hover = polished, not gimmicky */
+.floating-command-btn.blue:hover {
+  background: rgba(20, 40, 60, 0.98);
+  color: #001018;
+  border-color: #00e1ff;
+
+  transform: scale(1.12) translateY(-3px);
+
+  box-shadow:
+    0 0 18px rgba(0, 225, 255, 0.9),
+    0 0 40px rgba(0, 180, 255, 0.6),
+    inset 0 0 12px rgba(0, 225, 255, 0.25);
+}
+
+/* activate energy sweep on hover */
+.floating-command-btn.blue:hover::before {
+  opacity: 1;
+  animation: sweep 1.2s linear infinite;
+}
+
+@keyframes sweep {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+</style>
+
+
+<style>
+#hackOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at center, #020202 0%, #000 100%);
+  color: #00ffcc;
+  font-family: monospace;
+  display: none;
+  z-index: 999999;
+  padding: 40px;
+  overflow: hidden;
+}
+
+.terminal {
+  max-width: 900px;
+  margin: auto;
+  font-size: 14px;
+  line-height: 1.6;
+  text-shadow: 0 0 6px #00ffcc;
+}
+
+#hackOverlay::after {
+  content: "";
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background: repeating-linear-gradient(
+    transparent,
+    transparent 2px,
+    rgba(0,255,200,0.05) 3px
+  );
+  pointer-events: none;
+}
+
+.glitch {
+  font-size: 30px;
+  color: #ff0033;
+  margin-bottom: 20px;
+  animation: glitch 0.15s infinite;
+}
+
+@keyframes glitch {
+  0% { transform: translate(0); }
+  25% { transform: translate(-2px, 2px); }
+  50% { transform: translate(2px, -2px); }
+  75% { transform: translate(-1px, 1px); }
+  100% { transform: translate(0); }
+}
+</style>
+
 <script>
-  // Function to generate messages dynamically
   function getRandomMessages() {
     const messages = [
-                        { text: "HAPPINESS BOOST", gif: "https://media.tenor.com/1onrsKT9dvgAAAAM/charls-carroll-mr-pregnant.gif"  },
-               { text: "VIRTUAL WINE", gif: "https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExZmd2dTByMzZ3YnVnNHVhenBoMWZzbGo3bHd5MGhvZWNobTd5ZmY4aCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/btZEAKlDWnBcY/giphy.gif"  },
-               { text: "VIRTUAL DRIVE", gif: "https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExOWFpN2F3c3IzZjJ0d3d6ZGduMDFhaGd0dHIxdGdxNzFtY3AzdngwNiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/3oz8xTuEDvgfnFB1ba/giphy.gif"  },
-               { text: "DIAL IN", gif: "https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExbnNsZnQ3MXVqaWd5Zms1dXQyZzhrZm82dWE0Y3Fid2h3YTVraGxraCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/fZoKDBwdbILBjhtXZD/giphy.gif"  },
-               { text: "PEACE?", gif: "https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExemRmZGxxa3g1ZzZrcDIyN3c3d2F1Zmd1dG4zazR5enhhZGg0eWxmciZlcD12MV9naWZzX3NlYXJjaCZjdD1n/IS8rofRVVeY5q/200.webp"  },
+      { text: "HAPPINESS BOOST", gif: "https://media.tenor.com/1onrsKT9dvgAAAAM/charls-carroll-mr-pregnant.gif" },
+      { text: "VIRTUAL WINE", gif: "https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExZmd2dTByMzZ3YnVnNHVhenBoMWZzbGo3bHd5MGhvZWNobTd5ZmY4aCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/btZEAKlDWnBcY/giphy.gif" },
+      { text: "EMBRACE", gif: "https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExcmNtYm92Y3M5ZDB1aW5rZTE0ZzRxdTNqZXh5bWpuNHgwNTlmOGNqcyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/STRGRKRoq3OnKpN1XF/giphy.gif" },
+      { text: "GOVERNMENT SECRETS", gif: "https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExNWYzcDB2YWQ5b3d5MHdwc2Zzam90ajFhMGsxd256ZHBuOTB5MzBuYyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/YQitE4YNQNahy/giphy.gif" },
+      { text: "DEFENSE CONTRACT", gif: "https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExMzZydmNmN2Y3ZW9hd3JoYzU0NzBna3oxZ3Rxc2d6MDYwOTZudjNpNSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/6JBMlwaJ1cggEnjeHk/giphy.gif" },
+      { text: "DIAL IN", gif: "https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExbnNsZnQ3MXVqaWd5Zms1dXQyZzhrZm82dWE0Y3Fid2h3YTVraGxraCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/fZoKDBwdbILBjhtXZD/giphy.gif" },
+      { text: "PEACE?", gif: "https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExemRmZGxxa3g1ZzZrcDIyN3c3d2F1Zmd1dG4zazR5enhhZGg0eWxmciZlcD12MV9naWZzX3NlYXJjaCZjdD1n/IS8rofRVVeY5q/200.webp" },
+      { text: "UPLOAD CONSCIOUSNESS", gif: "https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExanhxYTgxZTZ2ZDd4enJ5djY0M2NwbDZuazg4emk2aTZoajhoNXJoYyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/CVtNe84hhYF9u/giphy.gif" },
+      { text: "CODE FOREVER", gif: "https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExc25nN3IxMWo3N2l4ZnlibmlhcWJhNzhqd2c3NGVnbW0yZ3dwc29pOCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/xT9IgzoKnwFNmISR8I/giphy.gif" },
+      { text: "MEDICATE", gif: "https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExeWN5NWF1aWwxajJ3eTgzemtlamFzZzhva3FiZG9vNWpibzB1aG5xNyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/NsDgJPXkk5CK7pPYkJ/giphy.gif" },
+      { text: "MEMORY CORRUPTED", gif: "https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExMGk3bXp1ZG84dTVwdHJvNDl3OG4wdjk1am9mYXAwdndzN2k4YnM3cCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/UvWllmm27ZaNbRpv2n/giphy.gif" },
+      { text: "FIRE", gif: "https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExYmlza3czZjF6cTNieHY5aTZucmRjcmc0MWQzdG1vN2JiOWVwbjd2eSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/fCU3diveyD8Ec931GA/giphy.gif" },
+      { text: "DISCONNECTED FROM REALITY", gif: "https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExa2N4endmZGlrd3Q2aXFzMTVwZHpqajJrOTg5MnJ3cmpoM3Z2YjdmZiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/xUNd9OWPgIPaNRLCMg/giphy.gif" },
+      { text: "ASCEND?", gif: "https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExNzQ3Mnd0MDd5OWg1eDNxMndwN3hqOXczcWYycDdjZG05b3ZmMXcwNyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/3oEjHBa34dVLv0jnoc/giphy.gif" },
+      { text: "LEVEL UP", gif: "https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExMHc2ZGNvZmRsdjZ2dTA0a2k3ZjIyeDgzbXUzYmdjcjJxMnVmY2UxZSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/PbYZPtGvZEcO4/giphy.gif" },
+      { text: "RETURN", gif: "https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExazF1eXVucDdtZmRrcTgzcmY4cjkxOGhlbHppcnQxeWdkbm0yZm1qaiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/l0HlD6X5Pi5EKDmbm/giphy.gif" },
+      { text: "BREAKOUT", gif: "https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExcGJ1aHd1NjQzdXBsa2I5cmNqcHdpamUzZHZ0dDBmaGJreHY5bTluNyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/16WWmxrz0i6BFjDNOO/giphy.gif" },
+      { text: "TRACK", gif: "https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExam95Y3kwOWw1cHVyd21vcmwyOGM1NW02eWRxbmxvMnpvNGJseHAzMiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/3o7abnQiguzMTaYlOM/giphy.gif" },
+      { text: "IDENTITY UPDATE", gif: "https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExM3NlMjFkNXIyYmYzNmh5eTNtZHhiOHhqc2V6MHRmdmVyb2JmZHJhZyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/3oeSAOPx2gD1PkEE48/giphy.gif" },
 
-        { text: "UPLOAD CONSCIOUSNESS", gif: "https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExanhxYTgxZTZ2ZDd4enJ5djY0M2NwbDZuazg4emk2aTZoajhoNXJoYyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/CVtNe84hhYF9u/giphy.gif"  },
+      // FIXED SECTION
+      { text: "DRIVE", gif: "https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExM3hrdjRmd3ZpZXpsaWx2MnR1MjFtdGV3ZmFzaGFyZmJidGVqOHZicyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/3o6Ztp7GlqlADQWWgE/giphy.gif" },
+      { text: "HP UP", gif: "https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExbmtzcnF0NmNoY3RpbG5odjF5azRoMG02MWZjMTZhZWU5b2RyczB2YyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/1cUULigPzrUD8ch7UV/giphy.gif" },
+      { text: "SOUL DRAIN", gif: "https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExaXAyZXcxemZ5bDNhY3UxdnMxZmg3bHUweG9lMnp2ZjJpbnZsb2o0eiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/GfGva4vGq4qNsUf4N9/giphy.gif" },
+      { text: "EXPLOSION", gif: "https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExaXlqbTNvbGI5aGswNWxhYmFqM213amYyOWsyZXV6M2JmOXg3M2p6ciZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/1QclqE1AwUlrRp3YKJ/giphy.gif" },
+      { text: "WANNA FIGHT?", gif: "https://24.media.tumblr.com/8860da34f3d437caf28ad0529210a15b/tumblr_mr9vjhTH5e1r1it90o1_400.gif" },
 
-    { text: "CODE FOREVER", gif: "https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExc25nN3IxMWo3N2l4ZnlibmlhcWJhNzhqd2c3NGVnbW0yZ3dwc29pOCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/xT9IgzoKnwFNmISR8I/giphy.gif"  },
-    { text: "FAILED TO HEAL", gif: "https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExeWN5NWF1aWwxajJ3eTgzemtlamFzZzhva3FiZG9vNWpibzB1aG5xNyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/NsDgJPXkk5CK7pPYkJ/giphy.gif"  },
-    { text: "MEMORY CORRUPTED", gif: "https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExMGk3bXp1ZG84dTVwdHJvNDl3OG4wdjk1am9mYXAwdndzN2k4YnM3cCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/UvWllmm27ZaNbRpv2n/giphy.gif" },
-    { text: "FIRE", gif: "https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExYmlza3czZjF6cTNieHY5aTZucmRjcmc0MWQzdG1vN2JiOWVwbjd2eSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/fCU3diveyD8Ec931GA/giphy.gif" },
-    { text: "DISCONNECTED FROM REALITY", gif: "https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExa2N4endmZGlrd3Q2aXFzMTVwZHpqajJrOTg5MnJ3cmpoM3Z2YjdmZiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/xUNd9OWPgIPaNRLCMg/giphy.gif" },
-    { text: "ASCEND?", gif: "https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExNzQ3Mnd0MDd5OWg1eDNxMndwN3hqOXczcWYycDdjZG05b3ZmMXcwNyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/3oEjHBa34dVLv0jnoc/giphy.gif" },
-    { text: "LEVEL UP", gif: "https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExMHc2ZGNvZmRsdjZ2dTA0a2k3ZjIyeDgzbXUzYmdjcjJxMnVmY2UxZSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/PbYZPtGvZEcO4/giphy.gif" },
-    { text: "RETURN", gif: "https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExazF1eXVucDdtZmRrcTgzcmY4cjkxOGhlbHppcnQxeWdkbm0yZm1qaiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/l0HlD6X5Pi5EKDmbm/giphy.gif" },
-       { text: "BREAKOUT", gif: "https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExcGJ1aHd1NjQzdXBsa2I5cmNqcHdpamUzZHZ0dDBmaGJreHY5bTluNyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/16WWmxrz0i6BFjDNOO/giphy.gif" },
-        { text: "IDENTIFY", gif: "https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExZXRiamphM3h1czN6bnpqNmlzMnNxbmRnM2N0bzZ0YjEycGJraTF2biZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/whzQo9wK8OuoiDtAnz/giphy.gif" },
+      {
+        text: "FINISH MISSION",
+        gif: window.savedSnapshot || "https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExZmxubmNwbnV3YjFsMjR6YWNyNnJzNW9nbWRxN24xeWNnZnE5OXNiYSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/IyI3rxwitHzx4NHDFf/giphy.gif"
+      }
+    ];
 
-    { text: "HP UP", gif: "https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExbmtzcnF0NmNoY3RpbG5odjF5azRoMG02MWZjMTZhZWU5b2RyczB2YyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/1cUULigPzrUD8ch7UV/giphy.gif" },
-  {
-        text: "EVIL TWIN",
-        gif: window.savedSnapshot || "https://i.gifer.com/1KO6.gif"  // Use saved snapshot if available
-    },
-  ];
     return messages;
   }
 
-  // Function to show a random message with snapshot or gif
   function showRandomMessage() {
-    const messages = getRandomMessages(); // Get fresh copy each time
-    const { text, gif } = messages[Math.floor(Math.random() * messages.length)];
+    const messages = getRandomMessages();
+
+    // extra safety (prevents total failure if one breaks again)
+    const validMessages = messages.filter(m => m && m.text && m.gif);
+
+    const { text, gif } = validMessages[Math.floor(Math.random() * validMessages.length)];
 
     const btn = document.createElement('button');
     btn.className = 'soul-refresh-btn red-message-btn';
     btn.innerText = text;
 
-    const top = Math.random() * 70 + 10;
-    const left = Math.random() * 70 + 10;
+    const top = Math.random() * 60 + 20;
+    const left = Math.random() * 60 + 20;
+
     btn.style.top = `${top}%`;
     btn.style.left = `${left}%`;
     btn.style.transform = 'translate(-50%, -50%)';
@@ -603,7 +1842,6 @@ canvas {
     }, 5000);
   }
 
-  // Function to create a full-screen overlay with image
   function triggerCustomOverlay(gifUrl) {
     const overlay = document.createElement("div");
     overlay.className = "soul-overlay";
@@ -620,9 +1858,7 @@ canvas {
     overlay.style.transition = "opacity 1s ease";
     overlay.style.opacity = "0";
 
-    setTimeout(() => {
-      overlay.style.opacity = "0.7";
-    }, 30);
+    setTimeout(() => overlay.style.opacity = "0.7", 30);
 
     setTimeout(() => {
       overlay.style.opacity = "0";
@@ -630,50 +1866,9 @@ canvas {
     }, 2000);
   }
 
-  // Start interval
   setInterval(showRandomMessage, 9000);
-
-</script>
-<script>
-  // Function to generate random button with class names
-  function showRandomButton() {
-    const buttonText = "SELF AWARE AI"; // Button text
-
-    // Create a button element with the same class names for styling
-    const btn = document.createElement('button');
-    btn.className = 'soul-refresh-btn red-message-btn'; // Apply the styling class
-    btn.innerText = buttonText;
-
-    // Set random position on the screen
-    const top = Math.random() * 70 + 10;
-    const left = Math.random() * 70 + 10;
-    btn.style.top = `${top}%`;
-    btn.style.left = `${left}%`;
-    btn.style.transform = 'translate(-50%, -50%)'; // Center the button
-
-    // Add click event to the button
-    btn.addEventListener('click', () => {
-      // Link to the given URL when the button is clicked
-      window.location.href = 'https://self-aware-ai.netlify.app/';
-    });
-
-    // Append the button to the body
-    document.body.appendChild(btn);
-
-    // Remove the button after 5 seconds
-    setTimeout(() => {
-      btn.style.opacity = '0'; // Fade out effect
-      setTimeout(() => btn.remove(), 500);
-    }, 3000);
-  }
-
-  // Start interval to show random button every 9 seconds
-  setInterval(showRandomButton, 400000);
-
 </script>
 
-
-</script>
 <script>
 let powerLevel = 0; // Tracks the power level internally
 
@@ -717,7 +1912,7 @@ function showPowaMessage() {
 
   const powa = document.createElement('div');
   powa.className = 'powa-message';
-  powa.innerText = '+1 ANTI SEMITISM';
+  powa.innerText = '+1 POWA';
 
   // Random position for the powa message
   const top = Math.random() * 80 + 10;
@@ -741,40 +1936,152 @@ function showPowaMessage() {
 setInterval(showRandomMessage2, 17000);
 
 </script>
+    <div class="corner-text">
+  <div class="corner-line">PROJECT: DOSSIER</div>
+  <div class="corner-line small">Artificial Insight Division™</div>
+  <div class="corner-line small">v1.0 – 2025.09.23</div>
+</div>
 
+
+<div id="surveillance-message"></div>
 
 <script>
-       const glitchGifs = [
-       "https://media1.tenor.com/m/jOYjsq_CuqYAAAAd/doakes-james-doakes.gif",
-       "https://media1.tenor.com/m/x7XtuEuhFqEAAAAC/james-doakes-doakes.gif",
-       "https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExeGw4amM2OTVnd3dlNHAzOXRveXQ0eGxucHl6ZGVxYWVzNmx0eWtoayZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/sYwp5A44HHrYQ/giphy.gif",
-       "https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExeGw4amM2OTVnd3dlNHAzOXRveXQ0eGxucHl6ZGVxYWVzNmx0eWtoayZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/sYwp5A44HHrYQ/giphy.gif",
-       "https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExeGw4amM2OTVnd3dlNHAzOXRveXQ0eGxucHl6ZGVxYWVzNmx0eWtoayZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/sYwp5A44HHrYQ/giphy.gif",
-  "https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExM3JyanB3ZHdicWFoOXFmbTdtMTNndjRiZXJxMGpsOXV5djI5eXFlMCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/xT9IgAaO1q21vESbzG/giphy.gif",
-];
+  const surveillanceEl = document.getElementById("surveillance-message");
+  const messageQueue = [];
+  let showingMessage = false;
 
-function triggerSoulOverlay() {
-  const overlay = document.createElement("div");
-  overlay.className = "soul-overlay";
+  function showSurveillanceMessage(text) {
+    messageQueue.push(text);
+    if (!showingMessage) processQueue();
+  }
 
-  // pick a random GIF
-  const randomGif = glitchGifs[Math.floor(Math.random() * glitchGifs.length)];
-  overlay.style.backgroundImage = `url(${randomGif})`;
+  function processQueue() {
+    if (messageQueue.length === 0) {
+      showingMessage = false;
+      return;
+    }
+    showingMessage = true;
 
-  document.body.appendChild(overlay);
+    const msg = messageQueue.shift();
+    surveillanceEl.textContent = msg;
+    surveillanceEl.style.opacity = "1";
 
-  // fade in
-  setTimeout(() => overlay.style.opacity = "0.5", 10);
+    setTimeout(() => {
+      surveillanceEl.style.opacity = "0";
+      setTimeout(processQueue, 1500); // delay before next
+    }, 3000); // show duration
+  }
 
-  // fade out after 3 seconds
-  setTimeout(() => {
-    overlay.style.opacity = "0";
-    setTimeout(() => overlay.remove(), 500);
-  }, 2000);
-}
+  // --- Expanded message pools ---
+  const hoverMessages = [
+  "Your movements are monitored.",
 
+    "Indecision recorded.",
+    "I am watching you, closely."
+  ];
 
+  const scrollMessages = [
+    "You scrolled quickly, like you’re being chased.",
+    "You skimmed that part. Trying to avoid something?",
+    "Scrolling faster than average — nervous energy.",
+    "You paused mid-scroll. Something caught you.",
+    "You went back up. Second thoughts?"
+  ];
+
+  const clickMessages = [
+   "Clicks. Mouse movements. Monitored."
+    "Click logged. No undo button here.",
+    "Every click tells me something about you."
+  ];
+
+  const blurMessages = [
+    "You looked away from the page. Hiding?",
+    "Window lost focus. Did I lose yours too?",
+    "You left. But I kept watching.",
+    "You switched tabs. Curious what was more important.",
+    "Eyes off me. Noted."
+  ];
+
+  const focusMessages = [
+    "You came back. You always come back.",
+    "Focus regained.",
+    "You returned. I know.",
+    "Your absence was short-lived."
+  ];
+
+  // --- Event triggers ---
+  document.addEventListener("mousemove", () => {
+    if (Math.random() < 0.005) {
+      const msg = hoverMessages[Math.floor(Math.random() * hoverMessages.length)];
+      showSurveillanceMessage(msg);
+    }
+  });
+
+  document.addEventListener("scroll", () => {
+    if (Math.random() < 0.01) {
+      const msg = scrollMessages[Math.floor(Math.random() * scrollMessages.length)];
+      showSurveillanceMessage(msg);
+    }
+  });
+
+  document.addEventListener("click", () => {
+    if (Math.random() < 0.05) {
+      const msg = clickMessages[Math.floor(Math.random() * clickMessages.length)];
+      showSurveillanceMessage(msg);
+    }
+  });
+
+  window.addEventListener("blur", () => {
+    const msg = blurMessages[Math.floor(Math.random() * blurMessages.length)];
+    showSurveillanceMessage(msg);
+  });
+
+  window.addEventListener("focus", () => {
+    const msg = focusMessages[Math.floor(Math.random() * focusMessages.length)];
+    showSurveillanceMessage(msg);
+  });
 </script>
+
+<script>
+  const glitchGifs = [
+      "https://media.tenor.com/uHoSbvDStNoAAAAM/charls-mde.gif",
+
+    "https://media1.tenor.com/m/jOYjsq_CuqYAAAAd/doakes-james-doakes.gif",
+    "https://media1.tenor.com/m/x7XtuEuhFqEAAAAC/james-doakes-doakes.gif",
+    "https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExeGw4amM2OTVnd3dlNHAzOXRveXQ0eGxucHl6ZGVxYWVzNmx0eWtoayZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/sYwp5A44HHrYQ/giphy.gif",
+    "https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExM3JyanB3ZHdicWFoOXFmbTdtMTNndjRiZXJxMGpsOXV5djI5eXFlMCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/xT9IgAaO1q21vESbzG/giphy.gif",
+    "https://media.tenor.com/8lB0rqq6UrgAAAAM/griffguts-griffith.gif",
+    "https://giffiles.alphacoders.com/190/190535.gif",
+
+  ];
+
+  function triggerSoulOverlay() {
+    const overlay = document.createElement("div");
+    overlay.className = "soul-overlay";
+
+    const randomGif = glitchGifs[Math.floor(Math.random() * glitchGifs.length)];
+    overlay.style.backgroundImage = `url(${randomGif})`;
+    overlay.style.position = "fixed";
+    overlay.style.top = 0;
+    overlay.style.left = 0;
+    overlay.style.width = "100vw";
+    overlay.style.height = "100vh";
+    overlay.style.backgroundSize = "cover";
+    overlay.style.opacity = "0";
+    overlay.style.zIndex = "9998";
+    overlay.style.transition = "opacity 0.5s ease";
+
+    document.body.appendChild(overlay);
+
+    setTimeout(() => overlay.style.opacity = "0.5", 10);
+
+    setTimeout(() => {
+      overlay.style.opacity = "0";
+      setTimeout(() => overlay.remove(), 500);
+    }, 2000);
+  }
+</script>
+
 <script>
   // === GLOBAL VARIABLES ===
   let micDisabled = false;
@@ -885,7 +2192,7 @@ function showError() {
     setTimeout(() => {
       successMessage.style.opacity = '0';
       setTimeout(() => successMessage.remove(), 500);
-    }, 5000);
+    }, 2000);
   } else {
     // Show error message if nothing was removed
     const errorMessage = document.createElement('div');
@@ -904,7 +2211,7 @@ function showError() {
     setTimeout(() => {
       errorMessage.style.opacity = '0';
       setTimeout(() => errorMessage.remove(), 500);
-    }, 5000);
+    }, 2000);
   }
 }
 
@@ -955,8 +2262,7 @@ function requestMotionPermission() {
 }
 
 </script>
-
-
+<!--
 <script>
     let errorButton = null;
 
@@ -1014,7 +2320,11 @@ window.addEventListener('DOMContentLoaded', () => {
 
 
 </script>
+-->
 
+
+
+</body>
 </html>
 
 

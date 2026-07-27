@@ -1,48 +1,423 @@
-/* Basic styling for the email button */
-.email-button {
-    position: fixed;
-    left: 10px;    /* Position on the left side */
-    bottom: 20px;  /* Distance from the bottom of the page */
-    padding: 10px 20px;
-    background-color: transparent; /* Transparent background */
-    color: #ff66b2; /* Bubblegum pink text */
-    text-decoration: none;
-    border-radius: 5px;
-    font-size: 18px;
-    border: 2px solid #ff66b2; /* Bubblegum pink border */
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
-    transition: background-color 0.3s, transform 0.3s, border-color 0.3s, color 0.3s;
-}
-/* Hover effect */
-.email-button:hover {
-    background-color: #00ffaa; /* Green background on hover */
-    color: black; /* Change text color on hover for better contrast */
-    border-color: #00ffaa; /* Change border color to green */
-    transform: scale(1.05); /* Slight scale up effect */
+/* Shared futuristic button styling */
+/* Container in bottom-right */
+/* Shell in bottom-right */
+.command-shell {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
 }
 
-/* Hover effect */
-.buy-button:hover {
-    background-color: #00ffaa; /* Green background on hover */
-    color: black; /* Change text color on hover for better contrast */
-    border-color: #00ffaa; /* Change border color to green */
-    transform: scale(1.05); /* Slight scale up effect */
+/* Toggle button (same family as dossier buttons) */
+.menu-toggle {
+  padding: 12px 24px;
+  background-color: rgba(10, 15, 20, 0.85);
+  color: #66ffcc;
+  border: 2px solid #66ffcc;
+  border-radius: 8px;
+  font-family: "Orbitron","Michroma",monospace;
+  font-size: 16px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  cursor: pointer;
+  margin-bottom: 8px;
+  box-shadow: 0 0 8px rgba(102, 255, 204, 0.3);
+  backdrop-filter: blur(6px);
+  transition: all 0.3s ease;
 }
 
-.buy-button {
-    position: fixed;
-    left: 10px;    /* Position on the left side */
-    top: 20px;     /* Distance from the top of the page */
-    padding: 10px 20px;
-    background-color: transparent; /* Transparent background */
-    color: #ff66b2; /* Bubblegum pink text */
-    text-decoration: none;
-    border-radius: 5px;
-    font-size: 18px;
-    border: 2px solid #ff66b2; /* Bubblegum pink border */
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
-    transition: background-color 0.3s, transform 0.3s, border-color 0.3s, color 0.3s;
+.menu-toggle:hover {
+  background-color: rgba(20, 40, 30, 0.95);
+  color: #111;
+  border-color: #00ffaa;
+  transform: scale(1.08);
+  box-shadow: 0 0 14px rgba(0, 255, 170, 0.7),
+              0 0 28px rgba(102, 255, 204, 0.4);
 }
+.command-cluster {
+  max-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 0;
+  margin: 0;
+  transition: max-height 0.45s ease-in-out, opacity 0.3s ease;
+  opacity: 0;
+  background: none;     /* 🚀 no box */
+  box-shadow: none;     /* 🚀 remove glow frame */
+  border-radius: 0;     /* 🚀 no rounded container */
+}
+.corner-text {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  font-family: "Courier New", monospace;
+  font-size: 14px;
+  line-height: 1.4;
+  color: #66ffcc;
+  text-transform: uppercase;
+  pointer-events: none; /* won’t block clicks */
+  white-space: nowrap;
+}
+
+.corner-line {
+  margin: 0;
+  padding: 0;
+}
+
+.corner-line.small {
+  font-size: 11px;
+  opacity: 0.75;
+}
+
+.command-cluster.active {
+  max-height: 1000px;
+  opacity: 1;
+  overflow: visible;
+}
+
+.command-cluster.active {
+  animation: glowReveal 0.5s ease forwards;
+}
+
+@keyframes glowReveal {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+    box-shadow: 0 0 0px rgba(0, 255, 170, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    box-shadow: 0 0 14px rgba(0, 255, 170, 0.4);
+  }
+}
+
+/* scope everything under #fortune-modal-root to avoid collisions */
+#fortune-modal-root { --pink: #ff66b2; --glow: #ff66cc; --bg: rgba(8,8,12,0.95); z-index: 20000; }
+
+/* modal overlay */
+#fortune-modal {
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(1,2,4,0.8);
+  z-index: 20000;
+  font-family: "Orbitron", "Michroma", monospace;
+}
+
+/* box */
+#fortune-box {
+  width: 520px;
+  max-width: calc(100% - 40px);
+  background: linear-gradient(180deg,#141018,#0b0b10);
+  border: 2px solid var(--pink);
+  border-radius: 12px;
+  padding: 22px;
+  text-align: center;
+  color: #ffdff4;
+  box-shadow: 0 30px 80px rgba(0,0,0,0.8), 0 0 36px rgba(255,102,178,0.06);
+}
+
+/* title */
+#fortune-box h3 {
+  margin: 0 0 10px 0;
+  color: var(--pink);
+  font-size: 18px;
+  letter-spacing: 1.5px;
+}
+
+/* fortune line */
+#fortune-text {
+  font-size: 20px;
+  min-height: 56px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-transform:uppercase;
+  letter-spacing:1px;
+  padding:10px 6px;
+  margin: 10px 0 18px 0;
+  color: #ffdff4;
+  text-shadow: 0 0 8px rgba(255,102,178,0.5);
+}
+
+/* small subtext */
+#fortune-sub { color:#9aa0a6; font-size:13px; margin-bottom:12px; }
+
+/* control buttons (styled*
+
+#fortune-root { position:fixed; left:50%; bottom:40px; transform:translateX(-50%); z-index:9999; }
+.fortune-btn {
+  padding:12px 24px;
+  border-radius:8px;
+  border:2px solid #ff66cc;
+  background:rgba(20,10,30,0.9);
+  color:#ff66cc;
+  font-family:"Orbitron","Michroma",monospace;
+  letter-spacing:2px;
+  cursor:pointer;
+  text-transform:uppercase;
+  box-shadow:0 0 12px rgba(255,102,204,0.4);
+  transition:transform 0.25s ease, box-shadow 0.25s ease;
+}
+.fortune-btn:hover {
+  transform:scale(1.08);
+  box-shadow:0 0 18px rgba(255,102,204,0.7);
+}
+
+/* Fortune modal */
+#fortune-modal {
+  position:fixed; inset:0; display:none; align-items:center; justify-content:center;
+  background:rgba(0,0,0,0.85); z-index:10000;
+}
+#fortune-box {
+  background:linear-gradient(180deg,#111,#1a0d1a);
+  border:2px solid #ff66cc;
+  border-radius:12px;
+  padding:24px;
+  max-width:500px;
+  color:#ffccf2;
+  font-family:"Orbitron","Michroma",monospace;
+  text-align:center;
+  box-shadow:0 0 40px rgba(255,102,204,0.4);
+}
+.fortune-text {
+  font-size:22px;
+  margin:20px 0;
+  text-shadow:0 0 8px rgba(255,102,204,0.8);
+}
+
+.command-btn {
+  padding: 12px 20px;    /* back to your preferred tighter size */
+  line-height: 1.3;
+  margin: 0;             /* remove extra margins */
+  border-radius: 8px;
+  background-color: rgba(10, 15, 20, 0.85);
+  color: #66ffcc;
+  font-family: "Orbitron", "Michroma", monospace;
+  font-size: 18px;
+  border: 2px solid #66ffcc;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  cursor: pointer;
+  transition: background-color 0.3s ease,
+              transform 0.25s ease,
+              border-color 0.3s ease,
+              color 0.3s ease,
+              box-shadow 0.3s ease;
+  box-shadow: 0 0 8px rgba(102, 255, 204, 0.3);
+  backdrop-filter: blur(6px);
+}
+
+
+.command-btn:hover {
+  background-color: rgba(20, 40, 30, 0.95);
+  color: #111;
+  border-color: #00ffaa;
+  transform: scale(1.08) translateY(-2px);
+  box-shadow: 0 0 14px rgba(0, 255, 170, 0.7),
+              0 0 28px rgba(102, 255, 204, 0.4);
+}
+#close-fortune {
+  padding: 10px 18px;
+  border-radius: 10px;
+  border: 2px solid #ff66b2; /* bubblegum pink */
+  background: transparent;
+  color: #ff66b2;
+  font-family: "Orbitron","Michroma", monospace;
+  font-size: 15px;
+  letter-spacing: 1.4px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  text-transform: uppercase;
+  box-shadow: 0 0 10px rgba(255,102,178,0.25);
+}
+
+/* hover/active states */
+#close-fortune:hover {
+  background: rgba(255,102,178,0.15);
+  border-color: #ff99cc;
+  color: #fff;
+  transform: translateY(-2px) scale(1.04);
+  box-shadow: 0 0 18px rgba(255,102,178,0.6);
+}
+
+#close-fortune:active {
+  transform: translateY(0) scale(0.96);
+  box-shadow: 0 0 8px rgba(255,102,178,0.4);
+}
+
+.email-button,
+.buy-button,
+.heal-button,
+.df-button {
+    padding: 10px 20px;
+    background-color: transparent;
+    color: #ff66b2; /* Bubblegum pink */
+    text-decoration: none;
+    border-radius: 6px;
+    font-size: 18px;
+    font-family: "Michroma", "Orbitron", "Courier New", monospace;
+    border: 2px solid #ff66b2;
+    transition: background-color 0.3s ease,
+                transform 0.25s ease,
+                border-color 0.3s ease,
+                color 0.3s ease,
+                box-shadow 0.3s ease;
+    white-space: nowrap;
+    cursor: pointer;
+    letter-spacing: 1.5px;
+}
+
+/* Positioning */
+.email-button { position: fixed; left: 10px; bottom: 20px; }
+.buy-button   { position: fixed; left: 10px; top: 20px; }
+.heal-button  { position: fixed; right: 10px; bottom: 20px; }
+.df-button    { position: fixed; right: 10px; top: 20px; }
+
+/* Hover state – sleek neon glow */
+.email-button:hover,
+.buy-button:hover,
+.heal-button:hover,
+.df-button:hover {
+    background-color: #00ffaa; /* Neon green fill */
+    color: #111; /* Dark text for contrast */
+    border-color: #00ffaa;
+    transform: scale(1.07) translateY(-2px);
+    box-shadow: 0 0 12px rgba(0, 255, 170, 0.6),
+                0 0 20px rgba(255, 102, 178, 0.4);
+}
+/* Shared button styling (same family as your other buttons) */
+.dossier-button {
+  position: fixed;
+  bottom: 20px;                /* exact same baseline as email/heal */
+  left: 50%;                   /* center horizontally */
+  transform: translateX(-50%); /* only center horizontally */
+  padding: 12px 24px;          /* match sizing */
+  background-color: rgba(10, 15, 20, 0.85);
+  color: #66ffcc;
+  text-decoration: none;
+  border-radius: 8px;
+  font-size: 18px;
+  font-family: "Orbitron","Michroma",monospace;
+  border: 2px solid #66ffcc;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  box-shadow: 0 0 8px rgba(102, 255, 204, 0.3);
+  backdrop-filter: blur(6px);
+  cursor: pointer;
+  z-index: 9998;
+  transition: background-color 0.3s ease,
+              transform 0.25s ease,
+              border-color 0.3s ease,
+              color 0.3s ease,
+              box-shadow 0.3s ease;
+}
+.dossier-button2 {
+  position: fixed;
+  top: 20px;                /* exact same baseline as email/heal */
+  left: 50%;                   /* center horizontally */
+  transform: translateX(-50%); /* only center horizontally */
+  padding: 12px 24px;          /* match sizing */
+  background-color: rgba(10, 15, 20, 0.85);
+  color: #66ffcc;
+  text-decoration: none;
+  border-radius: 8px;
+  font-size: 18px;
+  font-family: "Orbitron","Michroma",monospace;
+  border: 2px solid #66ffcc;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  box-shadow: 0 0 8px rgba(102, 255, 204, 0.3);
+  backdrop-filter: blur(6px);
+  cursor: pointer;
+  z-index: 9998;
+  transition: background-color 0.3s ease,
+              transform 0.25s ease,
+              border-color 0.3s ease,
+              color 0.3s ease,
+              box-shadow 0.3s ease;
+}
+
+
+
+
+.dossier-button:hover {
+  background-color: rgba(20, 40, 30, 0.95);
+  color: #111;
+  border-color: #00ffaa;
+  transform: translate(-50%, -50%) scale(1.08);
+  box-shadow: 0 0 14px rgba(0, 255, 170, 0.7),
+              0 0 28px rgba(102, 255, 204, 0.4);
+}
+
+/* Overlay + card */
+#dossier-root .overlay {
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(2, 4, 6, 0.7);
+  z-index: 9999;
+}
+
+#dossier-root .card {
+  width: 920px;
+  max-width: 95%;
+  background: linear-gradient(180deg,#0b0b10,#071018);
+  border-radius: 12px;
+  padding: 18px;
+  box-shadow: 0 20px 80px rgba(0,0,0,0.7);
+  border: 1px solid rgba(255,255,255,0.03);
+}
+
+/* TIME WARP OVERLAY */
+#time-warp-overlay {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 999999;
+    background: rgba(0, 0, 0, 0);
+    mix-blend-mode: screen;
+    transition: opacity 0.2s ease;
+    opacity: 0;
+}
+
+/* Distortion flash */
+.warp-active #time-warp-overlay {
+    animation: warpFlash 0.6s ease;
+}
+
+/* Page distortion */
+.warp-active body,
+.warp-active html {
+    filter: blur(3px) saturate(150%) contrast(180%) hue-rotate(20deg);
+    transform: scale(1.03);
+}
+
+@keyframes warpFlash {
+    0% { background: rgba(255,255,255,0.2); }
+    25% { background: rgba(255,0,255,0.3); }
+    50% { background: rgba(0,255,255,0.3); }
+    75% { background: rgba(255,255,0,0.2); }
+    100% { background: rgba(0,0,0,0); }
+}
+
+/* Chromatic aberration (RGB split) */
+.warp-chroma * {
+    text-shadow:
+        2px 0px 2px magenta,
+        -2px 0px 2px cyan;
+}
+
 
 
 
@@ -114,6 +489,10 @@
   position: relative;
   transform-style: preserve-3d;
   transition: transform 0.8s;
+}
+.command-btn {
+  display: inline-block;
+  text-decoration: none; /* kills underline */
 }
 
 /* Mobile-friendly width override */
@@ -380,61 +759,6 @@ input[type="text"]{
 input[type="text"]:focus{
 	outline: none;
 }
-/* New heal button with transparent background and positioned at bottom-right */
-/* Default state for heal button with transparent background */
-.heal-button {
-    position: fixed;
-    right: 10px;   /* Position on the right side */
-    bottom: 20px;  /* Distance from the bottom of the page */
-    padding: 10px 20px;
-    background-color: transparent; /* Transparent background */
-    color: #ff66b2; /* Bubblegum pink text */
-    text-decoration: none;
-    border-radius: 5px;
-    font-size: 18px;
-    border: 2px solid #ff66b2; /* Bubblegum pink border */
-    box-shadow: none; /* No glow */
-    transition: background-color 0.3s, transform 0.3s, border-color 0.3s, color 0.3s;
-    display: inline-block; /* Button fits content */
-    white-space: nowrap;  /* Prevents line breaks */
-}
-
-/* Hover effect */
-.heal-button:hover {
-    background-color: #66ffcc; /* Light green background on hover */
-    color: black; /* Text color changes */
-    border-color: #66ffcc; /* Border changes */
-    transform: scale(1.05); /* Slight scale-up */
-}
-
-.df-button {
-    position: fixed;
-    right: 10px;   /* Position on the right side */
-    top: 20px;     /* Distance from the top of the page */
-    padding: 10px 20px;
-    background-color: transparent; /* Transparent background */
-    color: #ff66b2; /* Bubblegum pink text */
-    text-decoration: none;
-    border-radius: 5px;
-    font-size: 18px;
-    border: 2px solid #ff66b2; /* Bubblegum pink border */
-    box-shadow: none; /* No glow */
-    transition: background-color 0.3s, transform 0.3s, border-color 0.3s, color 0.3s;
-    display: inline-block; /* Button fits content */
-    white-space: nowrap;  /* Prevents line breaks */
-}
-
-/* Hover effect */
-.df-button:hover {
-    background-color: #66ffcc; /* Light green background on hover */
-    color: black; /* Text color changes */
-    border-color: #66ffcc; /* Border changes */
-    transform: scale(1.05); /* Slight scale-up */
-}
-
-
-
-
 
 
 .random-message {
@@ -736,6 +1060,166 @@ input[type="text"]:focus{
 .hidden {
   display: none;
 }
-#resolver-text {
-    color: #ff66b2; /* Bubblegum pink */
+/* --- MGS / Defense Terminal Style --- */
+[data-target-resolver] {
+  font-family: 'Orbitron', 'Share Tech Mono', monospace;
+  font-size: 60px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #00ff9f;#resolver-text {
+  position: relative;
+  padding: 20px 40px;
+  border-radius: 10px;
+
+  background: rgba(0, 0, 0, 0.55); /* dark glass */
+  backdrop-filter: blur(6px);
+
+  border: 1px solid rgba(0,255,159,0.25);
+  box-shadow: 0 0 25px rgba(0,255,159,0.15);
 }
+
+/* Flicker effect */
+@keyframes mgsFlicker {
+  0% { opacity: 1; }
+  3% { opacity: 0.4; }
+  6% { opacity: 1; }
+  10% { opacity: 0.7; }
+  12% { opacity: 1; }
+  100% { opacity: 1; }
+}
+
+/* ALERT text (for RESURRECTION etc) */
+.alert-text {
+  color: #ff3b3b;
+  text-shadow:
+    0 0 6px #ff3b3b,
+    0 0 18px #ff0000;
+  animation: alertPulse 0.6s infinite;
+}
+
+@keyframes alertPulse {
+  0% { opacity: 1; }
+  50% { opacity: 0.3; }
+  100% { opacity: 1; }
+}
+
+/* Scanline overlay (MGS screen feel) */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0,255,159,0.05),
+    rgba(0,255,159,0.05) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+/* --- MGS / Defense Terminal Style --- */
+[data-target-resolver] {
+  font-family: 'Orbitron', 'Share Tech Mono', monospace;
+  font-size: 60px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #00ff9f;#resolver-text {
+  position: relative;
+  padding: 20px 40px;
+  border-radius: 10px;
+
+  background: rgba(0, 0, 0, 0.55); /* dark glass */
+  backdrop-filter: blur(6px);
+
+  border: 1px solid rgba(0,255,159,0.25);
+  box-shadow: 0 0 25px rgba(0,255,159,0.15);
+}
+
+/* Flicker effect */
+@keyframes mgsFlicker {
+  0% { opacity: 1; }
+  3% { opacity: 0.4; }
+  6% { opacity: 1; }
+  10% { opacity: 0.7; }
+  12% { opacity: 1; }
+  100% { opacity: 1; }
+}
+
+/* ALERT text (for RESURRECTION etc) */
+.alert-text {
+  color: #ff3b3b;
+  text-shadow:
+    0 0 6px #ff3b3b,
+    0 0 18px #ff0000;
+  animation: alertPulse 0.6s infinite;
+}
+
+@keyframes alertPulse {
+  0% { opacity: 1; }
+  50% { opacity: 0.3; }
+  100% { opacity: 1; }
+}
+
+/* Scanline overlay (MGS screen feel) */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0,255,159,0.05),
+    rgba(0,255,159,0.05) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}.glitch {
+  animation: portalGlitch 0.2s steps(2, end) infinite;
+  filter: contrast(180%) brightness(120%);
+}
+
+.glitch::before,
+.glitch::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 99999;
+}
+
+.glitch::before {
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0,255,200,0.08),
+    rgba(0,255,200,0.08) 2px,
+    transparent 3px,
+    transparent 6px
+  );
+  animation: scanlines 0.1s linear infinite;
+}
+
+.glitch::after {
+  background: radial-gradient(circle at center, rgba(0,255,200,0.15), transparent 70%);
+  mix-blend-mode: screen;
+  animation: flicker 0.15s infinite;
+}
+
+@keyframes portalGlitch {
+  0%   { transform: translate(0,0) skew(0deg); }
+  20%  { transform: translate(-8px, 4px) skew(-3deg); }
+  40%  { transform: translate(6px, -3px) skew(2deg); }
+  60%  { transform: translate(-4px, 6px) skew(-2deg); }
+  80%  { transform: translate(5px, -5px) skew(3deg); }
+  100% { transform: translate(0,0) skew(0deg); }
+}
+
+@keyframes scanlines {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(6px); }
+}
+
+@keyframes flicker {
+  0%,100% { opacity: 0.2; }
+  50% { opacity: 0.6; }
+}
+

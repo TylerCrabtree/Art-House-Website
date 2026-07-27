@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Cube Web Portal</title>
+
+<style>
+body {
+  margin: 0;
+  overflow: hidden;
+  background: black;
+  font-family: monospace;
+}
+
+/* SCENE */
+.scene {
+  width: 100vw;
+  height: 100vh;
+  perspective: 1500px;
+}
+
+/* CUBE FULLSCREEN */
+.cube {
+  width: 100vw;
+  height: 100vh;
+  position: absolute;
+  transform-style: preserve-3d;
+  transform: rotateX(0deg) rotateY(0deg);
+  transition: transform 0.8s ease-in-out;
+}
+
+/* FACE = FULLSCREEN */
+.face {
+  position: absolute;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* POSITION FACES */
+.front  { transform: rotateY(0deg) translateZ(50vw); }
+.back   { transform: rotateY(180deg) translateZ(50vw); }
+.right  { transform: rotateY(90deg) translateZ(50vw); }
+.left   { transform: rotateY(-90deg) translateZ(50vw); }
+.top    { transform: rotateX(90deg) translateZ(50vh); }
+.bottom { transform: rotateX(-90deg) translateZ(50vh); }
+
+/* IFRAME FULL */
+iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+
+/* ARROWS */
+.arrow {
+  position: fixed;
+  font-size: 30px;
+  color: #00ffff;
+  cursor: pointer;
+  z-index: 10;
+  user-select: none;
+}
+
+.up    { top: 20px; left: 50%; transform: translateX(-50%); }
+.down  { bottom: 20px; left: 50%; transform: translateX(-50%); }
+.leftA { left: 20px; top: 50%; transform: translateY(-50%); }
+.rightA{ right: 20px; top: 50%; transform: translateY(-50%); }
+</style>
+</head>
+
+<body>
+
+<div class="scene">
+  <div class="cube" id="cube">
+
+    <div class="face front">
+<iframe src="https://ty-crabtree-website.netlify.app/"></iframe>
+    </div>
+    <div class="face back">
+<iframe src="https://ty-crabtree-website.netlify.app/"></iframe>
+    </div>
+
+    <div class="face right">
+<iframe src="https://ty-crabtree-website.netlify.app/"></iframe>
+    </div>
+
+    <div class="face left">
+<iframe src="https://ty-crabtree-website.netlify.app/"></iframe>
+    </div>
+
+    <div class="face top">
+<iframe src="https://ty-crabtree-website.netlify.app/"></iframe>
+    </div>
+
+    <div class="face bottom">
+<iframe src="https://ty-crabtree-website.netlify.app/"></iframe>
+    </div>
+
+  </div>
+</div>
+
+<!-- ARROWS -->
+<div class="arrow up" onclick="go('top')">↑</div>
+<div class="arrow down" onclick="go('bottom')">↓</div>
+<div class="arrow leftA" onclick="go('left')">←</div>
+<div class="arrow rightA" onclick="go('right')">→</div>
+
+<script>
+const cube = document.getElementById("cube");
+
+/* ROTATIONS */
+const faces = {
+  front:  { x: 0,   y: 0 },
+  back:   { x: 0,   y: 180 },
+  right:  { x: 0,   y: -90 },
+  left:   { x: 0,   y: 90 },
+  top:    { x: -90, y: 0 },
+  bottom: { x: 90,  y: 0 }
+};
+
+let current = { x: 0, y: 0 };
+
+function go(face) {
+  current = faces[face];
+
+  cube.style.transform =
+    `rotateX(${current.x}deg) rotateY(${current.y}deg)`;
+}
+
+/* KEYBOARD SUPPORT (feels elite) */
+document.addEventListener("keydown", e => {
+  if (e.key === "ArrowUp") go("top");
+  if (e.key === "ArrowDown") go("bottom");
+  if (e.key === "ArrowLeft") go("left");
+  if (e.key === "ArrowRight") go("right");
+});
+</script>
+
+</body>
+</html>
